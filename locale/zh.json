@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "mindmap",
+    "description": "键盘优先的思维导图工作区，支持备注、标注、摘要、边界、关联、四种结构与六套主题。从左侧栏的 mindmap 入口打开。新建导图会自动保存到当前会话工作区的 mindmaps 文件夹；导入的单图文件保留原路径，修改会原地保存回该文件。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

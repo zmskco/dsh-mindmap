@@ -1,0 +1,5 @@
+node_modules/
+/mindmaps/
+.reference/
+.review/
+*.log

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "mindmap",
+    "description": "A keyboard-first mind map workspace with notes, callouts, summaries, boundaries, relationships, four structures and six themes. Open it from the left sidebar's mindmap entry. New maps auto-save under the active session workspace's mindmaps folder; imported single-map files keep their original path and edits save back to that file.",
+    "detail": "docs/DETAIL.md"
+  }
+}
