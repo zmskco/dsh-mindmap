@@ -33,7 +33,13 @@ function loadSavedState(t) {
 export function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
   const [state, dispatch] = useReducer(reducer, t, loadSavedState);
   const map = currentMapOf(state);
-  const measured = useMemo(() => measureMap(map), [map]);
+  // Viewport and file metadata are copied onto the map object without changing
+  // its geometry. Keeping those changes out of this memo stops layout effects
+  // (notably the selected-topic reveal) from firing on every viewport save.
+  const measured = useMemo(
+    () => measureMap(map),
+    [map.id, map.rootId, map.structure, map.nodes, map.boundaries],
+  );
   const [fileStates, setFileStates] = useState({});
   const tRef = useRef(t);
   const libraryRef = useRef(state.library);

@@ -106,7 +106,7 @@ export function computeSides(map) {
   }
 
   const sideForMain = node => fixed ?? balanced.get(node.id) ?? node.side ?? 'R';
-  const visited = new Set([root.id]);
+  const visited = new Set();
 
   const visit = (node, side) => {
     if (visited.has(node.id)) return;

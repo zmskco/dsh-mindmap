@@ -35,6 +35,25 @@ test('new maps have one root and three mains split 2/1 by the balanced rule', ()
   assert.equal(visibleLine(map, root, 'L').length, 1);
 });
 
+test('every descendant of a left-side main topic inherits the left side', () => {
+  const { map, a, c } = sample();
+  const c1 = addChild(map, c, 'C1');
+  const c1a = addChild(map, c1, 'C1a');
+  const c2 = addChild(map, c, 'C2');
+  const sides = computeSides(map);
+  assert.equal(sides.get(c), 'L');
+  assert.equal(sides.get(c1), 'L');
+  assert.equal(sides.get(c1a), 'L');
+  assert.equal(sides.get(c2), 'L');
+  // Right-side descendants keep behaving as before.
+  assert.equal(sides.get(a), 'R');
+  assert.equal(sides.get(map.nodes[a].children[0]), 'R');
+  // The layout tree and connector metadata must agree on the side.
+  const tree = toLayoutTree(map);
+  assert.equal(tree.tree.children.find(child => child.id === c).children[0].side, 'L');
+  assert.equal(tree.sides.get(c1a), 'L');
+});
+
 test('one-sided structures force every main topic to their side while keeping stored sides', () => {
   const { map, a, b, c } = sample();
   map.structure = 'right';

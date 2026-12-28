@@ -215,6 +215,24 @@ test('workspace files: new maps save under the session directory and imported si
     await act(async () => { await sleep(650); });
     assert.equal(calls.filter(call => call.action === 'write').length, writesBeforeView, 'viewport changes do not write the map');
 
+    // After a pan settles, persisting the viewport must not trigger a reveal
+    // that pulls the canvas back to the selected topic.
+    const transformBeforePan = host.querySelector('.mm-world')?.style.transform;
+    await act(async () => {
+      const surface = host.querySelector('.mm-surface');
+      surface.dispatchEvent(new window.WheelEvent('wheel', {
+        bubbles: true, cancelable: true, deltaX: -900, deltaY: -550, clientX: 300, clientY: 260,
+      }));
+    });
+    const transformAfterPan = host.querySelector('.mm-world')?.style.transform;
+    assert.notEqual(transformAfterPan, transformBeforePan, 'a plain wheel drag pans the canvas');
+    await act(async () => { await sleep(900); });
+    assert.equal(
+      host.querySelector('.mm-world')?.style.transform,
+      transformAfterPan,
+      'saving the viewport does not snap the canvas back to the selected topic',
+    );
+
     const imported = createMap({ title: 'Imported plan', rootText: 'Imported root', theme: 'forest' });
     addChild(imported, imported.rootId, 'Imported branch');
     const externalFile = path.join(externalDir, 'plan.mindmap.json');

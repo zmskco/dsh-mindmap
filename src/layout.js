@@ -251,20 +251,58 @@ export function bracePoints(b) {
   return b.side === 'R' ? pts : pts.map(([x, y]) => [b.w - x, y]);
 }
 
-/** Connector end points between a parent and a child box. */
-export function edgePoints(parent, child, side) {
-  const pcy = parent.y + parent.h / 2;
-  const ccy = child.y + child.h / 2;
-  return side === 'R'
-    ? { start: { x: parent.x + parent.w, y: pcy }, end: { x: child.x, y: ccy } }
-    : { start: { x: parent.x, y: pcy }, end: { x: child.x + child.w, y: ccy } };
+/**
+ * Pick the two box edges that face each other. Left/right are used whenever
+ * the boxes are horizontally separated, which keeps ordinary mind-map
+ * branches on their usual sides. Top/bottom take over when their horizontal
+ * ranges overlap and the boxes are vertically separated, so freely positioned
+ * topics can connect through any of the four sides without crossing the box.
+ */
+export function edgeSides(parent, child, preferredSide = 'R') {
+  if (child.x >= parent.x + parent.w) return { startSide: 'R', endSide: 'L' };
+  if (child.x + child.w <= parent.x) return { startSide: 'L', endSide: 'R' };
+  if (child.y >= parent.y + parent.h) return { startSide: 'B', endSide: 'T' };
+  if (child.y + child.h <= parent.y) return { startSide: 'T', endSide: 'B' };
+  // Overlapping boxes have no facing pair; use the center direction and then
+  // the logical branch side as a stable fallback.
+  const dx = child.x + child.w / 2 - (parent.x + parent.w / 2);
+  const dy = child.y + child.h / 2 - (parent.y + parent.h / 2);
+  if (Math.abs(dy) > Math.abs(dx)) return dy >= 0 ? { startSide: 'B', endSide: 'T' } : { startSide: 'T', endSide: 'B' };
+  if (dx !== 0) return dx > 0 ? { startSide: 'R', endSide: 'L' } : { startSide: 'L', endSide: 'R' };
+  return preferredSide === 'L' ? { startSide: 'L', endSide: 'R' } : { startSide: 'R', endSide: 'L' };
 }
 
-/** Cubic connector path between two boxes on one side. */
-export function edgePath(parent, child, side) {
-  const { start, end } = edgePoints(parent, child, side);
+/** Connector end points on the facing sides of a parent and a child box. */
+export function edgePoints(parent, child, preferredSide = 'R') {
+  const { startSide, endSide } = edgeSides(parent, child, preferredSide);
+  const pcx = parent.x + parent.w / 2;
+  const pcy = parent.y + parent.h / 2;
+  const ccx = child.x + child.w / 2;
+  const ccy = child.y + child.h / 2;
+  const pointOn = (box, cx, cy, side) => {
+    if (side === 'L') return { x: box.x, y: cy };
+    if (side === 'R') return { x: box.x + box.w, y: cy };
+    if (side === 'T') return { x: cx, y: box.y };
+    return { x: cx, y: box.y + box.h };
+  };
+  return {
+    start: pointOn(parent, pcx, pcy, startSide),
+    end: pointOn(child, ccx, ccy, endSide),
+    startSide,
+    endSide,
+  };
+}
+
+/** Cubic connector path between the facing sides of two boxes. */
+export function edgePath(parent, child, preferredSide = 'R') {
+  const { start, end, startSide } = edgePoints(parent, child, preferredSide);
+  if (startSide === 'T' || startSide === 'B') {
+    const bend = Math.max(24, Math.abs(end.y - start.y) * 0.5);
+    const dy = startSide === 'B' ? bend : -bend;
+    return `M ${start.x} ${start.y} C ${start.x} ${start.y + dy}, ${end.x} ${end.y - dy}, ${end.x} ${end.y}`;
+  }
   const bend = Math.max(24, Math.abs(end.x - start.x) * 0.5);
-  const dx = side === 'R' ? bend : -bend;
+  const dx = startSide === 'R' ? bend : -bend;
   return `M ${start.x} ${start.y} C ${start.x + dx} ${start.y}, ${end.x - dx} ${end.y}, ${end.x} ${end.y}`;
 }
 

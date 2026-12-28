@@ -272,7 +272,12 @@ function NodeView({
 }
 
 export function Canvas({ map, state, dispatch, t, onOpenNote, onOpenHelp }) {
-  const measured = useMemo(() => measureMap(map), [map]);
+  // Viewport and file metadata do not change geometry. Excluding them from
+  // this memo keeps viewport saves from re-running the selected-topic reveal.
+  const measured = useMemo(
+    () => measureMap(map),
+    [map.id, map.rootId, map.structure, map.nodes, map.boundaries],
+  );
   const theme = themeOf(map.theme);
   const surfaceRef = useRef(null);
   const abortRef = useRef(null);

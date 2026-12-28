@@ -283,15 +283,45 @@ function bracePoints(b) {
   const pts = [[0, 0], [mid, r], [mid, b.h / 2 - r], [b.w, b.h / 2], [mid, b.h / 2 + r], [mid, b.h - r], [0, b.h]];
   return b.side === "R" ? pts : pts.map(([x, y]) => [b.w - x, y]);
 }
-function edgePoints(parent, child, side) {
-  const pcy = parent.y + parent.h / 2;
-  const ccy = child.y + child.h / 2;
-  return side === "R" ? { start: { x: parent.x + parent.w, y: pcy }, end: { x: child.x, y: ccy } } : { start: { x: parent.x, y: pcy }, end: { x: child.x + child.w, y: ccy } };
+function edgeSides(parent, child, preferredSide = "R") {
+  if (child.x >= parent.x + parent.w) return { startSide: "R", endSide: "L" };
+  if (child.x + child.w <= parent.x) return { startSide: "L", endSide: "R" };
+  if (child.y >= parent.y + parent.h) return { startSide: "B", endSide: "T" };
+  if (child.y + child.h <= parent.y) return { startSide: "T", endSide: "B" };
+  const dx = child.x + child.w / 2 - (parent.x + parent.w / 2);
+  const dy = child.y + child.h / 2 - (parent.y + parent.h / 2);
+  if (Math.abs(dy) > Math.abs(dx)) return dy >= 0 ? { startSide: "B", endSide: "T" } : { startSide: "T", endSide: "B" };
+  if (dx !== 0) return dx > 0 ? { startSide: "R", endSide: "L" } : { startSide: "L", endSide: "R" };
+  return preferredSide === "L" ? { startSide: "L", endSide: "R" } : { startSide: "R", endSide: "L" };
 }
-function edgePath(parent, child, side) {
-  const { start, end } = edgePoints(parent, child, side);
+function edgePoints(parent, child, preferredSide = "R") {
+  const { startSide, endSide } = edgeSides(parent, child, preferredSide);
+  const pcx = parent.x + parent.w / 2;
+  const pcy = parent.y + parent.h / 2;
+  const ccx = child.x + child.w / 2;
+  const ccy = child.y + child.h / 2;
+  const pointOn = (box, cx2, cy, side) => {
+    if (side === "L") return { x: box.x, y: cy };
+    if (side === "R") return { x: box.x + box.w, y: cy };
+    if (side === "T") return { x: cx2, y: box.y };
+    return { x: cx2, y: box.y + box.h };
+  };
+  return {
+    start: pointOn(parent, pcx, pcy, startSide),
+    end: pointOn(child, ccx, ccy, endSide),
+    startSide,
+    endSide
+  };
+}
+function edgePath(parent, child, preferredSide = "R") {
+  const { start, end, startSide } = edgePoints(parent, child, preferredSide);
+  if (startSide === "T" || startSide === "B") {
+    const bend2 = Math.max(24, Math.abs(end.y - start.y) * 0.5);
+    const dy = startSide === "B" ? bend2 : -bend2;
+    return `M ${start.x} ${start.y} C ${start.x} ${start.y + dy}, ${end.x} ${end.y - dy}, ${end.x} ${end.y}`;
+  }
   const bend = Math.max(24, Math.abs(end.x - start.x) * 0.5);
-  const dx = side === "R" ? bend : -bend;
+  const dx = startSide === "R" ? bend : -bend;
   return `M ${start.x} ${start.y} C ${start.x + dx} ${start.y}, ${end.x - dx} ${end.y}, ${end.x} ${end.y}`;
 }
 function exitPoint(b, toward, gap) {
@@ -515,7 +545,7 @@ function computeSides(map) {
     validMainIds.forEach((id, index) => balanced.set(id, index < half ? "R" : "L"));
   }
   const sideForMain = (node) => fixed ?? balanced.get(node.id) ?? node.side ?? "R";
-  const visited = /* @__PURE__ */ new Set([root.id]);
+  const visited = /* @__PURE__ */ new Set();
   const visit = (node, side) => {
     if (visited.has(node.id)) return;
     visited.add(node.id);
@@ -3275,7 +3305,10 @@ function NodeView({
   );
 }
 function Canvas({ map, state, dispatch, t, onOpenNote, onOpenHelp }) {
-  const measured = (0, import_react3.useMemo)(() => measureMap(map), [map]);
+  const measured = (0, import_react3.useMemo)(
+    () => measureMap(map),
+    [map.id, map.rootId, map.structure, map.nodes, map.boundaries]
+  );
   const theme = themeOf(map.theme);
   const surfaceRef = (0, import_react3.useRef)(null);
   const abortRef = (0, import_react3.useRef)(null);
@@ -7905,7 +7938,10 @@ function loadSavedState(t) {
 function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
   const [state, dispatch] = (0, import_react8.useReducer)(reducer, t, loadSavedState);
   const map = currentMapOf(state);
-  const measured = (0, import_react8.useMemo)(() => measureMap(map), [map]);
+  const measured = (0, import_react8.useMemo)(
+    () => measureMap(map),
+    [map.id, map.rootId, map.structure, map.nodes, map.boundaries]
+  );
   const [fileStates, setFileStates] = (0, import_react8.useState)({});
   const tRef = (0, import_react8.useRef)(t);
   const libraryRef = (0, import_react8.useRef)(state.library);

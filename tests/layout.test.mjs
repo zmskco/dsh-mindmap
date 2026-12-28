@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   BOUNDARY_PAD, BRACE_GAP, BRACE_W, CALLOUT_GAP, H_GAP, RELATION_GAP, ROOT_H_GAP, SUMMARY_GAP,
   TITLE_INSET, TITLE_OVERLAP, V_GAP, boundsOfLayout, bracePoints, calloutBox, computeLayout, dropsOnto,
-  edgePath, findFreeSpot, fitViewport, relationBend, relationPoints, revealViewport, tailPoints,
+  edgePath, edgePoints, edgeSides, findFreeSpot, fitViewport, relationBend, relationPoints, revealViewport, tailPoints,
 } from '../src/layout.js';
 
 const node = (id, side, children = []) => ({ id, side, children });
@@ -132,6 +132,35 @@ test('relationships leave boxes toward the bulged middle and read their bend bac
   const leftward = edgePath(b, a, 'L');
   assert.ok(leftward.startsWith('M 300 20 C '));
   assert.ok(leftward.endsWith(' 100 20'));
+});
+
+test('connector geometry uses the facing sides of freely placed boxes, including top and bottom', () => {
+  const parent = { x: 0, y: 0, w: 100, h: 40 };
+  const right = { x: 200, y: 20, w: 80, h: 30 };
+  assert.deepEqual(edgeSides(parent, right, 'L'), { startSide: 'R', endSide: 'L' });
+  assert.deepEqual(edgePoints(parent, right, 'L').start, { x: 100, y: 20 });
+  assert.deepEqual(edgePoints(parent, right, 'L').end, { x: 200, y: 35 });
+  assert.equal(edgePath(parent, right), 'M 100 20 C 150 20, 150 35, 200 35');
+
+  const left = { x: -200, y: -10, w: 80, h: 30 };
+  assert.deepEqual(edgeSides(parent, left, 'R'), { startSide: 'L', endSide: 'R' });
+  assert.deepEqual(edgePoints(parent, left).start, { x: 0, y: 20 });
+  assert.deepEqual(edgePoints(parent, left).end, { x: -120, y: 5 });
+
+  const below = { x: 20, y: 150, w: 80, h: 30 };
+  assert.deepEqual(edgeSides(parent, below, 'L'), { startSide: 'B', endSide: 'T' });
+  assert.deepEqual(edgePoints(parent, below).start, { x: 50, y: 40 });
+  assert.deepEqual(edgePoints(parent, below).end, { x: 60, y: 150 });
+  assert.equal(edgePath(parent, below), 'M 50 40 C 50 95, 60 95, 60 150');
+
+  const above = { x: 20, y: -150, w: 80, h: 30 };
+  assert.deepEqual(edgeSides(parent, above, 'R'), { startSide: 'T', endSide: 'B' });
+  assert.deepEqual(edgePoints(parent, above).start, { x: 50, y: 0 });
+  assert.deepEqual(edgePoints(parent, above).end, { x: 60, y: -120 });
+
+  // Normal mind-map branches stay on left/right even when siblings fan far vertically.
+  const farBelow = { x: 200, y: 400, w: 80, h: 30 };
+  assert.deepEqual(edgeSides(parent, farBelow, 'L'), { startSide: 'R', endSide: 'L' });
 });
 
 test('drop hit-testing and free-spot search behave as advertised', () => {
