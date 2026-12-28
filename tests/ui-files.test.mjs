@@ -82,7 +82,7 @@ test('workspace files: new maps save under the session directory and imported si
     window.__ModuleLoader__ = { load(def) { definition = def; } };
     new Function('window', client)(window);
     const { createRoot } = await import('react-dom/client');
-    assert.equal(definition.id, 'dsh-mindmap');
+    assert.equal(definition.id, '@zmskco/dsh-mindmap');
     const plugin = definition.factory(createRequire(import.meta.url));
 
     let dicts = null;

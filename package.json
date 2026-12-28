@@ -1,10 +1,29 @@
 {
-  "name": "dsh-mindmap",
+  "name": "@zmskco/dsh-mindmap",
   "version": "1.0.0",
   "description": "A keyboard-first mind map workspace for DeepSeek Harness: notes, callouts, summaries, boundaries, relationships, structures and themes.",
-  "private": true,
   "type": "module",
   "license": "MIT",
+  "author": "zmskco",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "mindmap",
+    "mind-mapping"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zmskco/dsh-mindmap.git"
+  },
+  "homepage": "https://github.com/zmskco/dsh-mindmap#readme",
+  "bugs": {
+    "url": "https://github.com/zmskco/dsh-mindmap/issues"
+  },
   "engines": {
     "dsh": "^0.4.0-rc.1"
   },
@@ -32,7 +51,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test",
+    "prepublishOnly": "npm run check"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

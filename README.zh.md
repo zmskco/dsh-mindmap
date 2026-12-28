@@ -1,6 +1,8 @@
-# dsh-mindmap
+# @zmskco/dsh-mindmap
 
-**mindmap** 是面向 **DeepSeek Harness（DSH）** 的原生、键盘优先思维导图工作区。发布包名为 `dsh-mindmap`，显示名称为 **mindmap**。插件在左侧全局面板中添加 **mindmap** 入口，并以独立整页工作区打开；画布、弹窗、图标和界面文案均接入 DSH 的插槽、语言服务、文档 Portal 与主题令牌。新建导图保存在当前会话工作区，导入的单个导图文件保留原磁盘路径并自动保存。
+[![npm version](https://img.shields.io/npm/v/@zmskco/dsh-mindmap.svg)](https://www.npmjs.com/package/@zmskco/dsh-mindmap)
+
+**mindmap** 是面向 **DeepSeek Harness（DSH）** 的原生、键盘优先思维导图工作区。发布包名为 [`@zmskco/dsh-mindmap`](https://www.npmjs.com/package/@zmskco/dsh-mindmap)，显示名称为 **mindmap**。插件在左侧全局面板中添加 **mindmap** 入口，并以独立整页工作区打开；画布、弹窗、图标和界面文案均接入 DSH 的插槽、语言服务、文档 Portal 与主题令牌。新建导图保存在当前会话工作区，导入的单个导图文件保留原磁盘路径并自动保存。
 
 ![彩色思维导图围绕一个中心主题展开](docs/preview.svg)
 
@@ -24,8 +26,10 @@
 
 需要 DSH **0.4.0-rc.1** 或兼容的 0.4.x 版本（`engines.dsh: ^0.4.0-rc.1`）。
 
-1. 在 DSH 中打开 **插件 → 添加插件**，选择本包目录（当前工作区为 `D:\Learn\dsh-mindmap`），或通过本地插件流程安装。
+1. 在 DSH 中打开 **插件 → 添加插件**，安装 `@zmskco/dsh-mindmap`。
 2. 点击左侧全局面板中的 **mindmap**。
+
+从本地源码目录安装时，在 **添加插件** 中选择本包目录（当前工作区为 `D:\Learn\dsh-mindmap`）。
 
 使用本地链接目录开发时，修改源码后重新构建并重新组合 profile：
 
@@ -119,7 +123,7 @@ Markdown 输出使用 Tab 缩进的嵌套项目符号列表，备注写成对应
 
 ## 架构
 
-- `client.js` 是唯一浏览器产物，由 `scripts/build.mjs` 生成，通过 `window.__ModuleLoader__.load` 注册懒加载工厂。只有 `react` 保持外部依赖，其余模块全部打包。
+- `client.js` 是唯一浏览器产物，由 `scripts/build.mjs` 生成，以 `@zmskco/dsh-mindmap` 为模块 id 通过 `window.__ModuleLoader__.load` 注册懒加载工厂。只有 `react` 保持外部依赖，其余模块全部打包。
 - `index.js` 是 Host 侧入口，注册受当前 DSH owner 认证保护的 `POST /api/mindmap/file` 路由。`src/host-files.js` 实现路径解析、单图校验、在 `<工作区>/mindmaps` 下以独占方式创建唯一文件名、覆盖写入时使用临时文件后重命名，并在每次写入前重新确认目标仍是单个导图（拒绝覆盖导图库或普通 JSON）；同一导图在 Host 运行期间重复创建会返回已有文件，而不是再生成副本。`src/fileClient.js` 是浏览器调用端。
 - `src/fileSync.js` 负责磁盘同步：新导图创建、绑定文件、首次读取与校验、基于持久化内容指纹区分缓存脏数据并优先写回、防抖且串行化的自动保存、关闭面板前的强制刷新，以及去重的错误提示；`src/workspacePath.js` 从当前主视图会话（包括主视图中打开的子智能体会话）和所属工作区解析目录。
 - `src/model.js` 负责归一化后的导图文档结构和全部纯编辑操作。

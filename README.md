@@ -1,6 +1,8 @@
-# dsh-mindmap
+# @zmskco/dsh-mindmap
 
-**mindmap** is a native, keyboard-first mind-map workspace for **DeepSeek Harness (DSH)**. The package is named `dsh-mindmap`; its display name is **mindmap**. It adds a **mindmap** entry to the global left sidebar and opens as a dedicated full-page workspace powered by DSH's own slots, locale service, document portal and theme tokens. New maps are stored in the active session's workspace, and an individual map imported from disk keeps its original path and auto-saves there.
+[![npm version](https://img.shields.io/npm/v/@zmskco/dsh-mindmap.svg)](https://www.npmjs.com/package/@zmskco/dsh-mindmap)
+
+**mindmap** is a native, keyboard-first mind-map workspace for **DeepSeek Harness (DSH)**. The package is named [`@zmskco/dsh-mindmap`](https://www.npmjs.com/package/@zmskco/dsh-mindmap); its display name is **mindmap**. It adds a **mindmap** entry to the global left sidebar and opens as a dedicated full-page workspace powered by DSH's own slots, locale service, document portal and theme tokens. New maps are stored in the active session's workspace, and an individual map imported from disk keeps its original path and auto-saves there.
 
 ![A colorful mind map branching around one central idea](docs/preview.svg)
 
@@ -24,8 +26,10 @@
 
 Requires DSH **0.4.0-rc.1** or a compatible 0.4.x release (`engines.dsh: ^0.4.0-rc.1`).
 
-1. In DSH open **Plugins → Add plugin** and add this package directory (`D:\Learn\dsh-mindmap` in the current checkout), or install the package directory through your local plugin workflow.
+1. In DSH open **Plugins → Add plugin** and install `@zmskco/dsh-mindmap`.
 2. Click **mindmap** in the left sidebar's global panels.
+
+To install from a local source directory, open **Plugins → Add plugin** and select this package directory (`D:\Learn\dsh-mindmap` in the current checkout).
 
 For a linked local checkout, rebuild and recompose the profile after changing source:
 
@@ -119,7 +123,7 @@ Markdown output is a nested bullet list with tabs. Notes become blockquotes unde
 
 ## Architecture
 
-- `client.js` is the single browser artifact. It is produced by `scripts/build.mjs` and registers a lazy factory through `window.__ModuleLoader__.load`. Only `react` is external; every other module is bundled.
+- `client.js` is the single browser artifact. It is produced by `scripts/build.mjs` and registers a lazy factory through `window.__ModuleLoader__.load` under the `@zmskco/dsh-mindmap` module id. Only `react` is external; every other module is bundled.
 - `index.js` is the Host half and registers the owner-authenticated `POST /api/mindmap/file` route. `src/host-files.js` implements path resolution, single-map validation, exclusive creation of unique names under `<workspace>/mindmaps`, overwrites via a temporary file plus rename, and re-checks before every write that the target is still a single map (refusing to replace a library or an unrelated JSON file). A repeated create for the same map returns its existing file while the Host is running instead of making a duplicate. `src/fileClient.js` is the browser caller.
 - `src/fileSync.js` handles disk synchronization: creating files, binding paths, initial reads and validation, distinguishing cached dirty edits from disk-confirmed content with persisted fingerprints and writing the dirty copy back, debounced serialized auto-save, forced flushing when the view closes, and deduplicated error notices. `src/workspacePath.js` resolves the directory from the current main-view session (including a subagent Session opened in the main view) and its workspace group.
 - `src/model.js` owns the normalized map document and all pure edit operations.

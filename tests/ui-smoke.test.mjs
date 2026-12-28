@@ -56,7 +56,7 @@ test('the built client mounts, edits a topic, toggles auto layout and creates a 
   window.__ModuleLoader__ = { load(def) { definition = def; } };
   new Function('window', client)(window);
   const { createRoot } = await import('react-dom/client');
-  assert.equal(definition.id, 'dsh-mindmap');
+  assert.equal(definition.id, '@zmskco/dsh-mindmap');
   const plugin = definition.factory(createRequire(import.meta.url));
   assert.ok(plugin.inject.includes('slots'));
   assert.ok(plugin.inject.includes('locale'));

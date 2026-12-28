@@ -8,7 +8,7 @@ The pure layout geometry in `src/layout.js` and the Markdown outline parser in `
 - License: MIT
 - Files consulted: `src/layout.ts`, `src/outline.ts`, `src/model.ts`, `src/keys.ts`, and their tests
 
-The Excalidraw and Obsidian integration was removed. The side-splitting, resize, drop-testing and Markdown parsing rules were retained and adapted to the native `dsh-mindmap` document model.
+The Excalidraw and Obsidian integration was removed. The side-splitting, resize, drop-testing and Markdown parsing rules were retained and adapted to the native `@zmskco/dsh-mindmap` document model.
 
 ```text
 MIT License
@@ -34,4 +34,4 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-All other source, icons, illustrations, translations and tests in this package are original work for `dsh-mindmap`.
+All other source, icons, illustrations, translations and tests in this package are original work for `@zmskco/dsh-mindmap`.
