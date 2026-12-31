@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createMapFromOutline, mapToMarkdown } from './model.js';
 import { parseOutline } from './outline.js';
 import { mapForDisk } from './state.js';
@@ -6,7 +6,8 @@ import { themeOf, THEME_IDS } from './themes.js';
 import { createTemplate, TEMPLATE_IDS, templateTitle } from './templates.js';
 import { copyText } from './clipboard.js';
 import { Icon } from './icons.jsx';
-import { Button, Dialog, Kbd } from './ui.jsx';
+import { mindmapFileApi } from './fileClient.js';
+import { Button, Dialog, IconButton, Kbd } from './ui.jsx';
 
 const TEMPLATE_LOOK = {
   blank: { theme: 'classic', structure: 'balanced' },
@@ -98,12 +99,25 @@ function downloadText(filename, text, mime) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+function fileActionErrorText(reason, t) {
+  if (reason?.code === 'picker-unavailable') return t('fileError.pickerUnavailable');
+  if (reason?.code === 'picker-failed') return t('fileError.pickerFailed');
+  return reason instanceof Error ? reason.message : t('notice.importFileFailed');
+}
+
+function formatEditedTime(mtimeMs) {
+  if (!Number.isFinite(mtimeMs)) return '';
+  const date = new Date(mtimeMs);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = value => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export function ExportDialog({
   open, onClose, map, mapCount, state, dispatch, t, Portal, workspaceDir, onImportPath,
 }) {
   const [outline, setOutline] = useState('');
   const [error, setError] = useState('');
-  const [pathDraft, setPathDraft] = useState('');
   const [pathError, setPathError] = useState('');
   const [importing, setImporting] = useState(false);
   const selectedTopic = state.selection.kind === 'topic';
@@ -131,15 +145,19 @@ export function ExportDialog({
     downloadText(`mindmap-${safeFilename(map.title)}.md`, `${mapToMarkdown(map)}\n`, 'text/markdown');
     notify('notice.downloadStarted');
   };
-  const importFile = async () => {
-    if (importing || !pathDraft.trim()) return;
+  // The primary import action opens the Host's system file dialog, then reads
+  // the chosen path through the existing import flow (which keeps it bound).
+  const pickAndImport = async () => {
+    if (importing) return;
     setPathError('');
     setImporting(true);
     try {
-      await onImportPath?.(pathDraft);
+      const picked = await mindmapFileApi.pick({ workspaceDir, title: t('dialog.export.pickTitle') });
+      if (!picked || picked.cancelled || !picked.path) return;
+      await onImportPath?.(picked.path);
       onClose();
     } catch (reason) {
-      setPathError(reason instanceof Error ? reason.message : t('notice.importFileFailed'));
+      setPathError(fileActionErrorText(reason, t));
     } finally {
       setImporting(false);
     }
@@ -201,16 +219,7 @@ export function ExportDialog({
           </div>
         </div>
         <div className="mm-file-import-row">
-          <input
-            className="mm-field mm-path-field"
-            value={pathDraft}
-            aria-label={t('dialog.export.importFileTitle')}
-            placeholder={t('dialog.export.importFilePlaceholder')}
-            spellCheck={false}
-            onChange={event => { setPathDraft(event.target.value); setPathError(''); }}
-            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void importFile(); } }}
-          />
-          <Button variant="primary" icon="upload" disabled={!pathDraft.trim() || importing} onClick={() => { void importFile(); }}>
+          <Button variant="primary" icon="folder" disabled={importing} onClick={() => { void pickAndImport(); }}>
             {importing ? t('dialog.export.importing') : t('dialog.export.importFileButton')}
           </Button>
         </div>
@@ -247,6 +256,129 @@ export function ExportDialog({
         {!selectedTopic ? <p className="mm-field-hint">{t('dialog.export.selectTopicHint')}</p> : null}
       </section>
     </Dialog>
+  );
+}
+
+export function OpenMapPopover({ open, onClose, t, workspaceDir, onOpenPath }) {
+  const [files, setFiles] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [listFailed, setListFailed] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
+  const [pathError, setPathError] = useState('');
+  const [opening, setOpening] = useState('');
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setPathError('');
+    setOpening('');
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose?.();
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    const timer = window.setTimeout(() => panelRef.current?.focus?.({ preventScroll: true }), 20);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    let cancelled = false;
+    if (!workspaceDir) {
+      setFiles([]);
+      setLoading(false);
+      setListFailed(false);
+      return undefined;
+    }
+    setLoading(true);
+    setListFailed(false);
+    mindmapFileApi.list(workspaceDir).then(result => {
+      if (cancelled) return;
+      setFiles(Array.isArray(result?.files) ? result.files : []);
+      setLoading(false);
+    }).catch(() => {
+      if (cancelled) return;
+      setFiles([]);
+      setLoading(false);
+      setListFailed(true);
+    });
+    return () => { cancelled = true; };
+  }, [open, workspaceDir, reloadTick]);
+
+  if (!open) return null;
+
+  const openPath = async rawPath => {
+    const input = String(rawPath ?? '').trim();
+    if (!input) {
+      setPathError(t('fileError.pathRequired'));
+      return;
+    }
+    setPathError('');
+    setOpening(input);
+    try {
+      await onOpenPath?.(input);
+      onClose();
+    } catch (reason) {
+      setPathError(reason instanceof Error ? reason.message : t('notice.importFileFailed'));
+    } finally {
+      setOpening('');
+    }
+  };
+
+  const fileRow = file => (
+    <button
+      key={file.path}
+      type="button"
+      role="listitem"
+      className="mm-open-row"
+      disabled={!!opening}
+      onClick={() => { void openPath(file.path); }}
+    >
+      <span className="mm-open-icon" aria-hidden="true"><Icon name="file" size={16} /></span>
+      <span className="mm-open-main">
+        <span className="mm-open-titlerow">
+          <span className="mm-open-title">{file.title || file.name}</span>
+          <span className="mm-open-time">{formatEditedTime(file.mtimeMs)}</span>
+        </span>
+        <span className="mm-open-path" title={file.path}>{file.path}</span>
+      </span>
+    </button>
+  );
+
+  return (
+    <>
+      <button type="button" className="mm-open-backdrop" aria-label={t('common.close')} onClick={onClose} />
+      <div ref={panelRef} className="mm-open-popover" role="dialog" aria-label={t('dialog.open.title')} tabIndex={-1}>
+        <header className="mm-open-head">
+          <h2>{t('dialog.open.title')}</h2>
+          <IconButton icon="close" label={t('common.close')} size={16} onClick={onClose} />
+        </header>
+
+        {pathError ? <p className="mm-error" role="alert"><Icon name="warning" size={14} /> {pathError}</p> : null}
+
+        {loading ? (
+          <p className="mm-open-note">{t('dialog.open.loading')}</p>
+        ) : listFailed ? (
+          <p className="mm-error" role="alert">
+            <Icon name="warning" size={14} /> {t('dialog.open.loadFailed')}
+            <Button variant="ghost" size="sm" icon="undo" onClick={() => setReloadTick(value => value + 1)}>{t('dialog.open.retry')}</Button>
+          </p>
+        ) : files.length === 0 ? (
+          <p className="mm-open-note">{t('dialog.open.empty')}</p>
+        ) : (
+          <div className="mm-open-list" role="list">{files.map(fileRow)}</div>
+        )}
+      </div>
+    </>
   );
 }
 

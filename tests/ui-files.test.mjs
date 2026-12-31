@@ -101,7 +101,12 @@ test('workspace files: new maps save under the session directory and imported si
     const main = registrations.find(entry => entry.options.name === 'main');
     const t = translateWith(dicts, 'mindmap');
     const host = window.document.getElementById('host');
-    const handler = createMindmapFileHandler({ maxRequestBytes: 1024 * 1024, maxFileBytes: 1024 * 1024 });
+    let pickedFile = null;
+    const handler = createMindmapFileHandler({
+      maxRequestBytes: 1024 * 1024,
+      maxFileBytes: 1024 * 1024,
+      pickFile: async () => pickedFile,
+    });
     const calls = [];
     globalThis.fetch = async (input, init = {}) => {
       const url = typeof input === 'string' ? input : input.url;
@@ -184,8 +189,19 @@ test('workspace files: new maps save under the session directory and imported si
       return files.find(name => name.endsWith('.mindmap.json'));
     }, 'the welcome map to be created in the workspace').then(name => path.join(workspace, 'mindmaps', name));
     await waitUntil(() => saveText() === t('fileState.saved'), 'the top bar to report the file as saved');
-    assert.equal(host.querySelector('.mm-library-foot .mm-save-note')?.textContent.trim(), t('fileState.saved'));
-    assert.equal(host.querySelector('.mm-library-hint')?.textContent, t('library.storedFileHint'));
+    const openMapTrigger = host.querySelector('.mm-topbar-actions .mm-open-map');
+    assert.ok(openMapTrigger, 'the header offers Open map');
+    await act(async () => { openMapTrigger.click(); });
+    const workspaceRow = await waitUntil(() => [...host.querySelectorAll('.mm-open-popover .mm-open-row')]
+      .find(row => row.querySelector('.mm-open-path')?.textContent === welcomeFile), 'the workspace map file to appear in the recent list');
+    assert.match(workspaceRow.querySelector('.mm-open-title')?.textContent ?? '', /Welcome to mindmap/);
+    assert.match(workspaceRow.querySelector('.mm-open-path')?.textContent ?? '', /\.mindmap\.json$/);
+    assert.match(workspaceRow.querySelector('.mm-open-time')?.textContent ?? '', /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    await act(async () => {
+      host.querySelector('.mm-open-head .mm-icon-btn').click();
+      await sleep(20);
+    });
+    assert.equal(host.querySelector('.mm-open-popover'), null);
     const welcomeDisk = JSON.parse(await readFile(welcomeFile, 'utf8'));
     assert.equal(welcomeDisk.title, 'Welcome to mindmap');
     assert.equal(welcomeDisk.file, undefined, 'disk files do not carry the local path');
@@ -240,16 +256,22 @@ test('workspace files: new maps save under the session directory and imported si
 
     const openExport = [...host.querySelectorAll('.mm-topbar button')].find(button => button.textContent.includes(t('topbar.export')));
     await act(async () => { openExport.click(); });
-    const pathField = host.querySelector('.mm-file-import .mm-path-field');
-    assert.ok(pathField, 'the import dialog offers a disk path field');
-    await act(async () => { setValue(pathField, externalFile); });
+    assert.equal(host.querySelector('.mm-file-import input'), null, 'the import dialog no longer asks for a typed path');
     const importButton = [...host.querySelectorAll('.mm-file-import button')].find(button => button.textContent.includes(t('dialog.export.importFileButton')));
     assert.ok(importButton);
+    // Cancelling the system file dialog must keep the import dialog open.
+    pickedFile = null;
+    await act(async () => { importButton.click(); await sleep(30); });
+    assert.ok(host.querySelector('.mm-dialog-backdrop'), 'cancelling the picker keeps the import dialog open');
+    assert.ok(calls.some(call => call.action === 'pick' && call.workspaceDir === workspace),
+      'the import button asks the Host for the system file dialog');
+    assert.equal(calls.filter(call => call.action === 'read').length, 0, 'cancelling the picker reads nothing');
+    // Choosing a file in the system dialog imports it through the existing path flow.
+    pickedFile = externalFile;
     await act(async () => { importButton.click(); });
     await waitUntil(() => host.querySelector('.mm-dialog-backdrop') === null, 'the import dialog to close after a successful import');
     await waitUntil(() => host.querySelector('.mm-title-field')?.value === 'Imported plan', 'the imported map to become current');
     await waitUntil(() => storedLibrary()?.maps?.length === 2 && storedLibrary().maps[1].file.path === externalFile, 'the imported map to keep its disk path');
-    assert.equal(host.querySelectorAll('.mm-map-row').length, 2);
     assert.equal((await fileNames()).length, 1, 'importing a single map does not create a workspace copy');
     const mapTab = [...host.querySelectorAll('.mm-inspector-tab')].find(tab => tab.textContent === t('inspector.tabMap'));
     await act(async () => { mapTab.click(); });

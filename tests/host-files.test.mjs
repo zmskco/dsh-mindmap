@@ -300,3 +300,131 @@ test('the host route validates methods, JSON, actions, sizes and workspace direc
     await rm(workspace, { recursive: true, force: true });
   }
 });
+
+test('list returns mindmap files in workspace/mindmaps with titles and skips other files', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'dsh-mindmap-host-'));
+  try {
+    const handler = createMindmapFileHandler();
+    const mapA = sample('Project plan');
+    const createdA = await post(handler, { action: 'create', workspaceDir: workspace, title: mapA.title, map: mapA });
+    assert.equal(createdA.status, 200);
+    const mapB = sample('周报');
+    const createdB = await post(handler, { action: 'create', workspaceDir: workspace, title: mapB.title, map: mapB });
+    assert.equal(createdB.status, 200);
+    const dir = path.join(workspace, 'mindmaps');
+    await writeFile(path.join(dir, 'notes.txt'), 'not a map', 'utf8');
+    await writeFile(path.join(dir, 'other.json'), '{}', 'utf8');
+    await mkdir(path.join(dir, 'nested.mindmap.json'));
+
+    const listed = await post(handler, { action: 'list', workspaceDir: workspace });
+    assert.equal(listed.status, 200);
+    assert.equal(listed.body.ok, true);
+    assert.equal(listed.body.dir, dir);
+    const names = listed.body.files.map(file => file.name).sort();
+    assert.deepEqual(names, ['Project-plan.mindmap.json', '周报.mindmap.json']);
+    const byName = Object.fromEntries(listed.body.files.map(file => [file.name, file]));
+    assert.equal(byName['Project-plan.mindmap.json'].title, 'Project plan');
+    assert.equal(byName['周报.mindmap.json'].title, '周报');
+    assert.ok(byName['Project-plan.mindmap.json'].mtimeMs > 0);
+    assert.ok(byName['Project-plan.mindmap.json'].size > 0);
+    assert.equal(byName['Project-plan.mindmap.json'].path, createdA.body.path);
+
+    const emptyWorkspace = await mkdtemp(path.join(tmpdir(), 'dsh-mindmap-empty-'));
+    try {
+      const empty = await post(handler, { action: 'list', workspaceDir: emptyWorkspace });
+      assert.equal(empty.status, 200);
+      assert.deepEqual(empty.body.files, []);
+    } finally {
+      await rm(emptyWorkspace, { recursive: true, force: true });
+    }
+    const missing = await post(handler, { action: 'list' });
+    assert.equal(missing.status, 400);
+    assert.equal(missing.body.error.code, 'workspace-required');
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('pick asks the Host picker for a path and reports selection, cancellation and failure', async () => {
+  const workspace = await mkdtemp(path.join(tmpdir(), 'dsh-mindmap-pick-'));
+  try {
+    const chosen = path.join(workspace, 'chosen.mindmap.json');
+    const requests = [];
+    const handler = createMindmapFileHandler({
+      pickFile: async options => {
+        requests.push(options);
+        return chosen;
+      },
+    });
+    const picked = await post(handler, { action: 'pick', workspaceDir: workspace, title: 'Pick a map' });
+    assert.equal(picked.status, 200);
+    assert.equal(picked.body.ok, true);
+    assert.equal(picked.body.action, 'pick');
+    assert.equal(picked.body.cancelled, false);
+    assert.equal(picked.body.path, chosen);
+    assert.equal(picked.body.mode, 'file');
+    assert.deepEqual(requests, [{ title: 'Pick a map', initialDir: workspace, mode: 'file' }]);
+
+    const folderRequests = [];
+    const folderHandler = createMindmapFileHandler({
+      pickFile: async options => {
+        folderRequests.push(options);
+        return workspace;
+      },
+    });
+    const folder = await post(folderHandler, { action: 'pick', workspaceDir: workspace, title: 'Pick a folder', mode: 'directory' });
+    assert.equal(folder.status, 200);
+    assert.equal(folder.body.path, workspace);
+    assert.equal(folder.body.mode, 'directory');
+    assert.deepEqual(folderRequests, [{ title: 'Pick a folder', initialDir: workspace, mode: 'directory' }]);
+
+    const cancelled = await post(createMindmapFileHandler({ pickFile: async () => null }), { action: 'pick' });
+    assert.equal(cancelled.status, 200);
+    assert.deepEqual(cancelled.body, { ok: true, action: 'pick', cancelled: true });
+
+    const relative = await post(createMindmapFileHandler({ pickFile: async () => 'relative.json' }), { action: 'pick' });
+    assert.equal(relative.status, 500);
+    assert.equal(relative.body.error.code, 'picker-failed');
+
+    const unavailable = await post(createMindmapFileHandler({
+      pickFile: async () => {
+        const error = new Error('The system file picker is unavailable on the Host.');
+        error.code = 'picker-unavailable';
+        throw error;
+      },
+    }), { action: 'pick' });
+    assert.equal(unavailable.status, 500);
+    assert.equal(unavailable.body.error.code, 'picker-unavailable');
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
+test('list accepts a chosen directory and includes its mindmaps subfolder', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'dsh-mindmap-listdir-'));
+  try {
+    await writeFile(path.join(dir, 'Direct.mindmap.json'), JSON.stringify(sample('Direct map')), 'utf8');
+    await mkdir(path.join(dir, 'mindmaps'));
+    await writeFile(path.join(dir, 'mindmaps', 'Nested.mindmap.json'), JSON.stringify(sample('Nested map')), 'utf8');
+    await writeFile(path.join(dir, 'notes.txt'), 'skip', 'utf8');
+    const handler = createMindmapFileHandler();
+    const listed = await post(handler, { action: 'list', path: dir });
+    assert.equal(listed.status, 200);
+    assert.equal(listed.body.ok, true);
+    assert.equal(listed.body.dir, dir);
+    assert.deepEqual(listed.body.files.map(file => file.name).sort(), ['Direct.mindmap.json', 'Nested.mindmap.json']);
+    const byName = Object.fromEntries(listed.body.files.map(file => [file.name, file]));
+    assert.equal(byName['Direct.mindmap.json'].title, 'Direct map');
+    assert.equal(byName['Nested.mindmap.json'].title, 'Nested map');
+
+    const notDir = await post(handler, { action: 'list', path: path.join(dir, 'Direct.mindmap.json') });
+    assert.equal(notDir.status, 422);
+    assert.equal(notDir.body.error.code, 'not-a-directory');
+
+    const missing = await post(handler, { action: 'list', path: path.join(dir, 'missing') });
+    assert.equal(missing.status, 404);
+    assert.equal(missing.body.error.code, 'not-found');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

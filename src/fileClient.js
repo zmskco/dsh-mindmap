@@ -59,6 +59,20 @@ export function createMindmapFileApi(fetcher = (input, init) => fetch(input, ini
     write(path, map) {
       return request({ action: 'write', path, map: mapForDisk(map) });
     },
+    list(workspaceDir) {
+      return request({ action: 'list', workspaceDir });
+    },
+    pick({ workspaceDir, title, mode } = {}) {
+      return request({
+        action: 'pick',
+        ...(workspaceDir ? { workspaceDir } : {}),
+        ...(title ? { title } : {}),
+        ...(mode === 'directory' ? { mode: 'directory' } : {}),
+      });
+    },
+    listDirectory(dir) {
+      return request({ action: 'list', path: dir });
+    },
   };
 }
 

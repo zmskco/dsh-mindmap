@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Canvas } from './Canvas.jsx';
 import { Inspector } from './Inspector.jsx';
-import { LibraryPanel } from './LibraryPanel.jsx';
-import { ConfirmDialog, ExportDialog, ShortcutsDialog, TemplateDialog } from './Dialogs.jsx';
+import { ExportDialog, OpenMapPopover, ShortcutsDialog, TemplateDialog } from './Dialogs.jsx';
 import {
   createInitialState, currentMapOf, normalizeImportedMaps, readStoredLibrary, reducer, stateForLibrary, STORAGE_KEY,
 } from './state.js';
@@ -91,21 +90,18 @@ export function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null })
     });
   }
   const width = useWindowWidth();
-  // Below this width, keeping both side panels open would shrink the welcome
-  // map below a comfortable reading size. The inspector stays one click away.
+  // Below this width the inspector would shrink the welcome map below a
+  // comfortable reading size, so it starts closed and stays one click away.
   const compact = width < 2000;
   const narrow = width < 1180;
   const mobile = width < 840;
   const wasNarrow = useRef(narrow);
-  const wasMobile = useRef(mobile);
   const wasCompact = useRef(compact);
   const saveWarned = useRef({ error: false, unavailable: false });
-  const [libraryOpen, setLibraryOpen] = useState(!mobile);
   const [inspectorOpen, setInspectorOpen] = useState(!compact);
   const [inspectorTab, setInspectorTab] = useState('topic');
   const [noteFocusTick, setNoteFocusTick] = useState(0);
   const [dialog, setDialog] = useState(null);
-  const [confirm, setConfirm] = useState(null);
   const [saveStatus, setSaveStatus] = useState('saved');
   const PortalView = Portal ?? React.Fragment;
 
@@ -114,22 +110,16 @@ export function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null })
     if (wasNarrow.current !== narrow) {
       wasNarrow.current = narrow;
       setInspectorOpen(!narrow && !compact);
-      if (narrow) setLibraryOpen(!mobile);
     }
-    if (wasMobile.current !== mobile) {
-      wasMobile.current = mobile;
-      if (!narrow) setLibraryOpen(true);
-    }
-  }, [narrow, mobile, compact]);
+  }, [narrow, compact]);
 
-  // A compact window starts with only the library open, leaving the map more room.
+  // A compact window starts with the inspector closed, leaving the map more room.
   useEffect(() => {
     if (wasCompact.current !== compact) {
       wasCompact.current = compact;
       setInspectorOpen(!compact);
-      if (compact) setLibraryOpen(!mobile);
     }
-  }, [compact, mobile]);
+  }, [compact]);
 
   // Debounced local persistence. The library is the only thing written.
   useEffect(() => {
@@ -198,28 +188,25 @@ export function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null })
   // cleanup between two mounts of the same effect in development.
   useEffect(() => () => { fileSyncRef.current?.flush(); }, []);
 
-  const closeLibrary = useCallback(() => setLibraryOpen(false), []);
   const closeInspector = useCallback(() => setInspectorOpen(false), []);
-
-  const selectMap = id => {
-    dispatch({ type: 'SWITCH_MAP', id });
-    setInspectorTab('topic');
-    setNoteFocusTick(0);
-    if (mobile) setLibraryOpen(false);
-  };
 
   const openNote = useCallback(id => {
     dispatch({ type: 'SELECT', kind: 'topic', id });
     setInspectorTab('topic');
     setInspectorOpen(true);
-    if (narrow) setLibraryOpen(false);
     setNoteFocusTick(value => value + 1);
-  }, [narrow]);
+  }, []);
 
   const openExport = useCallback(() => setDialog('export'), []);
   const openHelp = useCallback(() => setDialog('shortcuts'), []);
   const openTemplates = useCallback(() => setDialog('templates'), []);
   const closeDialog = useCallback(() => setDialog(null), []);
+
+  const switchMap = useCallback(id => {
+    dispatch({ type: 'SWITCH_MAP', id });
+    setInspectorTab('topic');
+    setNoteFocusTick(0);
+  }, []);
 
   const importMapPath = async rawPath => {
     const input = String(rawPath ?? '').trim();
@@ -247,14 +234,33 @@ export function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null })
       dispatch({ type: 'IMPORT_FILE_MAP', map: prepared.maps[0], path: read.path, mtimeMs: read.mtimeMs });
       setInspectorTab('topic');
       setNoteFocusTick(0);
-      if (mobile) setLibraryOpen(false);
       return { keptPath: true, count: 1, path: read.path };
     }
     dispatch({ type: 'IMPORT_MAPS', maps: prepared.maps, skipped: prepared.skipped });
     setInspectorTab('topic');
     setNoteFocusTick(0);
-    if (mobile) setLibraryOpen(false);
     return { keptPath: false, count: prepared.maps.length, path: null };
+  };
+
+  const openExistingMapPath = async rawPath => {
+    const input = String(rawPath ?? '').trim();
+    const normalize = value => String(value).replace(/\\/g, '/').replace(/\/+$/g, '');
+    const windowsPath = /^(?:[A-Za-z]:\/|\/\/)/;
+    const target = normalize(input);
+    const existing = libraryRef.current?.maps?.find(item => {
+      if (!item.file?.path) return false;
+      const other = normalize(item.file.path);
+      return windowsPath.test(target) && windowsPath.test(other)
+        ? target.toLowerCase() === other.toLowerCase()
+        : target === other;
+    });
+    if (existing) {
+      dispatch({ type: 'SWITCH_MAP', id: existing.id });
+      setInspectorTab('topic');
+      setNoteFocusTick(0);
+      return { keptPath: true, count: 1, path: existing.file.path };
+    }
+    return importMapPath(input);
   };
 
   const pickTemplate = templateId => {
@@ -263,58 +269,11 @@ export function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null })
     setDialog(null);
     setInspectorTab('topic');
     setNoteFocusTick(0);
-    if (mobile) setLibraryOpen(false);
   };
 
-  const toggleLibrary = () => {
-    setLibraryOpen(value => {
-      const next = !value;
-      if (next && mobile) setInspectorOpen(false);
-      return next;
-    });
-  };
+  const toggleInspector = () => setInspectorOpen(value => !value);
 
-  const toggleInspector = () => {
-    setInspectorOpen(value => {
-      const next = !value;
-      if (next && narrow) setLibraryOpen(false);
-      return next;
-    });
-  };
-
-  const requestDeleteMap = id => {
-    if (state.library.maps.length <= 1) {
-      dispatch({ type: 'NOTICE', key: 'notice.lastMap', tone: 'info' });
-      return;
-    }
-    const target = state.library.maps.find(item => item.id === id);
-    if (!target) return;
-    setConfirm({
-      kind: 'map',
-      id,
-      title: target.title || t('app.untitled'),
-      filePath: target.file?.path ?? null,
-    });
-  };
-  const confirmAction = () => {
-    if (confirm?.kind === 'map') {
-      const deletingCurrent = confirm.id === state.library.currentMapId;
-      dispatch({ type: 'DELETE_MAP', id: confirm.id });
-      setConfirm(null);
-      setInspectorTab('topic');
-      window.requestAnimationFrame(() => {
-        const app = document.querySelector('.mm-app');
-        const target = deletingCurrent
-          ? app?.querySelector('.mm-surface')
-          : app?.querySelector('.mm-library .mm-map-open[aria-current="page"]')
-            ?? app?.querySelector('.mm-library .mm-new-map')
-            ?? app?.querySelector('.mm-surface');
-        target?.focus?.({ preventScroll: true });
-      });
-    }
-  };
-
-  const backdropVisible = (narrow && inspectorOpen) || (mobile && libraryOpen);
+  const backdropVisible = narrow && inspectorOpen;
   const noticeMessage = state.notice ? t(state.notice.key, state.notice.params) : '';
   const currentTitle = map.title || '';
   const fileInfo = fileStates[map.id];
@@ -373,39 +332,57 @@ export function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null })
           </span>
         </div>
         <div className="mm-topbar-actions">
-          <IconButton icon="panelLeft" label={libraryOpen ? t('topbar.libraryHide') : t('topbar.libraryShow')} active={libraryOpen} onClick={toggleLibrary} />
           <IconButton icon="undo" label={t('topbar.undo')} disabled={!state.undo.length} onClick={() => dispatch({ type: 'UNDO' })} />
           <IconButton icon="redo" label={t('topbar.redo')} disabled={!state.redo.length} onClick={() => dispatch({ type: 'REDO' })} />
           <span className="mm-topbar-divider" aria-hidden="true" />
+          <Button variant="primary" size="sm" icon="plus" className="mm-new-map" title={t('library.new')} onClick={openTemplates}>{t('library.new')}</Button>
+          <Button variant="soft" size="sm" icon="history" className="mm-open-map" title={t('topbar.open')} onClick={() => setDialog('open')}>{t('topbar.open')}</Button>
           <Button variant="soft" size="sm" icon="export" onClick={openExport} className="mm-export-trigger">{t('topbar.export')}</Button>
-          <IconButton icon="help" label={t('topbar.help')} onClick={openHelp} />
+          <Button variant="ghost" size="sm" icon="keyboard" className="mm-help-trigger" title={t('topbar.help')} onClick={openHelp}>{t('library.shortcuts')}</Button>
           <IconButton icon="panelRight" label={inspectorOpen ? t('topbar.inspectorHide') : t('topbar.inspectorShow')} active={inspectorOpen} onClick={toggleInspector} />
         </div>
       </header>
 
-      <div className="mm-workspace">
-        {libraryOpen ? (
-          <LibraryPanel
-            maps={state.library.maps}
-            currentMapId={state.library.currentMapId}
-            t={t}
-            onNew={openTemplates}
-            onOpenExport={openExport}
-            onOpenHelp={openHelp}
-            onRequestDelete={requestDeleteMap}
-            onDuplicate={id => { dispatch({ type: 'DUPLICATE_MAP', id, copySuffix: t('copySuffix') }); if (mobile) setLibraryOpen(false); }}
-            onClose={closeLibrary}
-            onSelect={selectMap}
-            storageLabel={saveText}
-            storageError={saveError}
-            storageBusy={saveBusy}
-            storageTitle={saveTitle}
-            storageHint={showFileStatus
-              ? t(boundFilePath ? 'library.storedFileHint' : 'library.storedWorkspaceHint')
-              : t('library.storedHint')}
-          />
-        ) : null}
+      <div className="mm-tabs" role="tablist" aria-label={t('tabs.label')}>
+        {state.library.maps.map(item => {
+          const active = item.id === state.library.currentMapId;
+          const title = item.title || t('app.untitled');
+          return (
+            <div
+              key={item.id}
+              role="tab"
+              aria-selected={active}
+              tabIndex={0}
+              className={cx('mm-tab', active && 'is-active')}
+              title={title}
+              onClick={() => switchMap(item.id)}
+              onKeyDown={event => {
+                if (event.target !== event.currentTarget) return;
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  switchMap(item.id);
+                }
+              }}
+            >
+              <span className="mm-tab-title">{title}</span>
+              <button
+                type="button"
+                className="mm-tab-close"
+                aria-label={`${t('tabs.close')} ${title}`}
+                title={t('tabs.close')}
+                onClick={event => {
+                  event.stopPropagation();
+                  dispatch({ type: 'DELETE_MAP', id: item.id });
+                }}
+              >
+                <Icon name="close" size={12} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
 
+      <div className="mm-workspace">
         <main className="mm-center">
           <Canvas
             key={map.id}
@@ -443,7 +420,6 @@ export function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null })
             aria-label={t('common.close')}
             onClick={() => {
               if (narrow && inspectorOpen) setInspectorOpen(false);
-              if (mobile && libraryOpen) setLibraryOpen(false);
             }}
           />
         ) : null}
@@ -462,18 +438,14 @@ export function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null })
         onImportPath={importMapPath}
         Portal={PortalView}
       />
-      <ShortcutsDialog open={dialog === 'shortcuts'} onClose={closeDialog} t={t} Portal={PortalView} />
-      <ConfirmDialog
-        open={!!confirm}
-        title={t('library.deleteConfirmTitle')}
-        body={confirm ? t(confirm.filePath ? 'library.deleteConfirmFileBody' : 'library.deleteConfirmBody', { title: confirm.title }) : ''}
-        confirmLabel={t('library.deleteConfirmAction')}
-        cancelLabel={t('common.cancel')}
-        onConfirm={confirmAction}
-        onClose={() => setConfirm(null)}
+      <OpenMapPopover
+        open={dialog === 'open'}
+        onClose={closeDialog}
         t={t}
-        Portal={PortalView}
+        workspaceDir={workspaceDir}
+        onOpenPath={openExistingMapPath}
       />
+      <ShortcutsDialog open={dialog === 'shortcuts'} onClose={closeDialog} t={t} Portal={PortalView} />
       <Toast
         notice={state.notice}
         message={noticeMessage}

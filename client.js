@@ -40,10 +40,10 @@ __export(index_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
-var import_react9 = __toESM(require("react"), 1);
+var import_react8 = __toESM(require("react"), 1);
 
 // src/MindmapApp.jsx
-var import_react8 = __toESM(require("react"), 1);
+var import_react7 = __toESM(require("react"), 1);
 
 // src/Canvas.jsx
 var import_react3 = __toESM(require("react"), 1);
@@ -1267,11 +1267,6 @@ function statsOf(map) {
     highlighted: nodes.filter((n) => n.highlighted).length,
     collapsed: nodes.filter((n) => n.folded).length
   };
-}
-function searchableText(map) {
-  return [map.title, ...Object.values(map.nodes).map((n) => `${n.text}
-${n.note ?? ""}
-${n.callout ?? ""}`)].join("\n").toLowerCase();
 }
 
 // src/measure.js
@@ -2714,6 +2709,7 @@ var GLYPHS = {
   more: () => /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("circle", { cx: "5.5", cy: "12", r: "1.2", fill: "currentColor", stroke: "none" }), /* @__PURE__ */ import_react.default.createElement("circle", { cx: "12", cy: "12", r: "1.2", fill: "currentColor", stroke: "none" }), /* @__PURE__ */ import_react.default.createElement("circle", { cx: "18.5", cy: "12", r: "1.2", fill: "currentColor", stroke: "none" })),
   link: () => /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("path", { d: "M9.8 14.2 14.2 9.8" }), /* @__PURE__ */ import_react.default.createElement("path", { d: "M7.7 16.3a3.8 3.8 0 0 1 0-5.4l2-2a3.8 3.8 0 0 1 5.4 0" }), /* @__PURE__ */ import_react.default.createElement("path", { d: "M16.3 7.7a3.8 3.8 0 0 1 0 5.4l-2 2a3.8 3.8 0 0 1-5.4 0" })),
   folder: () => /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("path", { d: "M3.5 7.2A2 2 0 0 1 5.5 5.2h4l1.8 2h7.2a2 2 0 0 1 2 2v7.6a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2z" })),
+  history: () => /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }), /* @__PURE__ */ import_react.default.createElement("path", { d: "M3 3v5h5" }), /* @__PURE__ */ import_react.default.createElement("path", { d: "M12 7v5l4 2" })),
   file: () => /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("path", { d: "M6 3.8h8.6L19 8.2v12H6z" }), /* @__PURE__ */ import_react.default.createElement("path", { d: "M14.3 4v4.5H19" }), /* @__PURE__ */ import_react.default.createElement("path", { d: "M9 12h6M9 15.3h6" })),
   dot: () => /* @__PURE__ */ import_react.default.createElement("circle", { cx: "12", cy: "12", r: "3", fill: "currentColor", stroke: "none" })
 };
@@ -4368,7 +4364,7 @@ function Canvas({ map, state, dispatch, t, onOpenNote, onOpenHelp }) {
       /* @__PURE__ */ import_react3.default.createElement("span", { className: "mm-mode-dot", "aria-hidden": "true" }),
       map.autoAlign ? t("canvas.autoAlignOn") : t("canvas.autoAlignOff")
     ),
-    /* @__PURE__ */ import_react3.default.createElement("div", { className: "mm-hints", "aria-hidden": "true" }, t("canvas.hint"))
+    /* @__PURE__ */ import_react3.default.createElement("div", { className: "mm-hints", "aria-hidden": "true" }, /* @__PURE__ */ import_react3.default.createElement(Icon, { name: "keyboard", size: 13 }), /* @__PURE__ */ import_react3.default.createElement("span", null, t("canvas.hint")))
   );
 }
 
@@ -4802,109 +4798,84 @@ function Inspector({
   ) : /* @__PURE__ */ import_react5.default.createElement("div", { className: "mm-inspector-empty" }, /* @__PURE__ */ import_react5.default.createElement(Icon, { name: "info", size: 22 }), /* @__PURE__ */ import_react5.default.createElement("p", null, t("inspector.selectSomething")))));
 }
 
-// src/LibraryPanel.jsx
+// src/Dialogs.jsx
 var import_react6 = __toESM(require("react"), 1);
-function relativeTime(timestamp, now, t) {
-  const minutes = Math.max(0, Math.floor((now - timestamp) / 6e4));
-  if (minutes < 1) return t("library.justNow");
-  if (minutes < 60) return t("library.minutesAgo", { count: minutes });
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return t("library.hoursAgo", { count: hours });
-  return t("library.daysAgo", { count: Math.floor(hours / 24) });
-}
-function MapThumb({ map }) {
-  const theme = themeOf(map.theme);
-  const branches = theme.branches;
-  const structure = map.structure;
-  const mode = structure === "right" ? "R" : structure === "left" ? "L" : "B";
-  const main = mode === "B" ? [{ x: 15, y: 27 }, { x: 15, y: 53 }] : mode === "R" ? [{ x: 42, y: 30 }, { x: 42, y: 52 }] : [{ x: 6, y: 30 }, { x: 6, y: 52 }];
-  const rootX = mode === "R" ? 20 : mode === "L" ? 28 : 25;
-  return /* @__PURE__ */ import_react6.default.createElement("svg", { className: "mm-map-thumb", viewBox: "0 0 58 40", width: "58", height: "40", "aria-hidden": "true" }, /* @__PURE__ */ import_react6.default.createElement("rect", { x: "0.5", y: "0.5", width: "57", height: "39", rx: "9", fill: theme.bg, stroke: "var(--dsw-alias-border-l1)" }), main.map((p, i) => {
-    const c = branches[i % branches.length];
-    const leafX = mode === "B" ? i === 0 ? 42 : 9 : mode === "R" ? 50 : 9;
-    return /* @__PURE__ */ import_react6.default.createElement("g", { key: i }, /* @__PURE__ */ import_react6.default.createElement(
-      "path",
-      {
-        d: `M ${rootX + 5} 20 C ${(rootX + leafX) / 2} 20, ${(rootX + leafX) / 2} ${p.y}, ${leafX} ${p.y}`,
-        fill: "none",
-        stroke: c.stroke,
-        strokeWidth: "1.5",
-        strokeLinecap: "round"
-      }
-    ), /* @__PURE__ */ import_react6.default.createElement("rect", { x: p.x - 5, y: p.y - 2.3, width: "10", height: "4.6", rx: "2.3", fill: c.fill, stroke: c.stroke, strokeWidth: "0.8" }), /* @__PURE__ */ import_react6.default.createElement("circle", { cx: rootX, cy: "20", r: "5.2", fill: theme.rootBg }), /* @__PURE__ */ import_react6.default.createElement("circle", { cx: rootX, cy: "20", r: "1.45", fill: theme.rootText }), /* @__PURE__ */ import_react6.default.createElement("circle", { cx: leafX, cy: p.y, r: "1.35", fill: c.stroke }));
-  }), mode === "B" && /* @__PURE__ */ import_react6.default.createElement("g", null, /* @__PURE__ */ import_react6.default.createElement("path", { d: `M ${rootX} 20 C 36 20, 36 37, 44 37`, fill: "none", stroke: branches[2 % branches.length].stroke, strokeWidth: "1.2", strokeLinecap: "round", opacity: "0.7" }), /* @__PURE__ */ import_react6.default.createElement("circle", { cx: "45", cy: "37", r: "1.5", fill: branches[2 % branches.length].stroke })));
-}
-function MapRow({ map, active, t, onSelect, onDuplicate, onDelete, now }) {
-  return /* @__PURE__ */ import_react6.default.createElement("div", { className: cx("mm-map-row", active && "is-active") }, /* @__PURE__ */ import_react6.default.createElement(
-    "button",
-    {
-      type: "button",
-      className: "mm-map-open",
-      "aria-current": active ? "page" : void 0,
-      "aria-label": map.title || t("app.untitled"),
-      onClick: () => onSelect(map.id)
-    },
-    /* @__PURE__ */ import_react6.default.createElement(MapThumb, { map }),
-    /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-map-meta" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-map-title" }, map.title || t("app.untitled")), /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-map-sub" }, t("library.updated", { time: relativeTime(map.updatedAt, now, t) }), /* @__PURE__ */ import_react6.default.createElement("span", { "aria-hidden": "true" }, " \xB7 "), t(`inspector.structure.${map.structure}`)))
-  ), /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-map-actions" }, /* @__PURE__ */ import_react6.default.createElement(IconButton, { icon: "duplicate", label: t("library.duplicate"), size: 15, onClick: () => onDuplicate(map.id) }), /* @__PURE__ */ import_react6.default.createElement(IconButton, { icon: "trash", label: t("library.delete"), size: 15, onClick: () => onDelete(map.id) })));
-}
-function LibraryPanel({
-  maps,
-  currentMapId,
-  t,
-  onNew,
-  onOpenExport,
-  onOpenHelp,
-  onRequestDelete,
-  onDuplicate,
-  onClose,
-  onSelect,
-  storageLabel,
-  storageError,
-  storageBusy,
-  storageTitle,
-  storageHint
-}) {
-  const [query, setQuery] = (0, import_react6.useState)("");
-  const now = Date.now();
-  const ordered = (0, import_react6.useMemo)(() => [...maps].sort((a, b) => b.updatedAt - a.updatedAt), [maps]);
-  const filtered = query.trim() ? ordered.filter((map) => searchableText(map).includes(query.trim().toLowerCase())) : ordered;
-  return /* @__PURE__ */ import_react6.default.createElement("aside", { className: "mm-library", "aria-label": t("library.title") }, /* @__PURE__ */ import_react6.default.createElement("header", { className: "mm-panel-head" }, /* @__PURE__ */ import_react6.default.createElement("div", null, /* @__PURE__ */ import_react6.default.createElement("h2", null, t("library.title")), /* @__PURE__ */ import_react6.default.createElement("p", null, t("library.count", { count: maps.length }))), /* @__PURE__ */ import_react6.default.createElement(IconButton, { icon: "close", label: t("topbar.libraryHide"), size: 16, onClick: onClose })), /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-library-tools" }, /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "primary", icon: "plus", className: "mm-new-map", onClick: onNew }, t("library.new")), /* @__PURE__ */ import_react6.default.createElement("label", { className: "mm-search" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "search", size: 15 }), /* @__PURE__ */ import_react6.default.createElement(
-    "input",
-    {
-      type: "search",
-      value: query,
-      placeholder: t("library.search"),
-      "aria-label": t("library.search"),
-      onChange: (event) => setQuery(event.target.value)
+
+// src/fileProtocol.js
+var MINDMAP_FILE_ROUTE = "/api/mindmap/file";
+
+// src/fileClient.js
+var FileApiError = class extends Error {
+  constructor(message, { code = "file-error", status = 0 } = {}) {
+    super(message);
+    this.name = "FileApiError";
+    this.code = code;
+    this.status = status;
+  }
+};
+function createMindmapFileApi(fetcher = (input, init) => fetch(input, init)) {
+  async function request(payload) {
+    let response;
+    try {
+      response = await fetcher(MINDMAP_FILE_ROUTE, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch {
+      throw new FileApiError("The Host file service could not be reached.", { code: "network" });
     }
-  ))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-map-list", role: "list" }, filtered.map((map) => /* @__PURE__ */ import_react6.default.createElement("div", { role: "listitem", key: map.id }, /* @__PURE__ */ import_react6.default.createElement(
-    MapRow,
-    {
-      map,
-      active: map.id === currentMapId,
-      t,
-      now,
-      onSelect,
-      onDuplicate,
-      onDelete: onRequestDelete
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new FileApiError(`The Host file service answered with HTTP ${response.status}.`, {
+        code: "invalid-response",
+        status: response.status
+      });
     }
-  ))), !filtered.length ? /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-map-empty" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "search", size: 22 }), /* @__PURE__ */ import_react6.default.createElement("p", null, t("library.noResults"))) : null), /* @__PURE__ */ import_react6.default.createElement("footer", { className: "mm-library-foot" }, /* @__PURE__ */ import_react6.default.createElement(
-    "div",
-    {
-      className: cx("mm-save-note", storageError && "is-error"),
-      title: storageTitle,
-      role: storageError ? "alert" : "status",
-      "aria-live": storageError ? "assertive" : "polite",
-      "aria-atomic": "true"
+    if (!response.ok || !data?.ok) {
+      throw new FileApiError(data?.error?.message ?? `File request failed (HTTP ${response.status}).`, {
+        code: data?.error?.code ?? "file-error",
+        status: response.status
+      });
+    }
+    return data;
+  }
+  return {
+    read(path, workspaceDir) {
+      return request({
+        action: "read",
+        path,
+        ...workspaceDir ? { workspaceDir } : {}
+      });
     },
-    /* @__PURE__ */ import_react6.default.createElement("span", { className: cx("mm-save-dot", storageError && "is-error", storageBusy && "is-saving") }),
-    /* @__PURE__ */ import_react6.default.createElement("span", null, storageLabel)
-  ), /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-library-hint" }, storageHint), /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-library-links" }, /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "soft", icon: "export", size: "sm", onClick: onOpenExport }, t("library.importExport")), /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "ghost", icon: "keyboard", size: "sm", onClick: onOpenHelp }, t("library.shortcuts")))));
+    create(workspaceDir, title, map) {
+      return request({ action: "create", workspaceDir, title, map: mapForDisk(map) });
+    },
+    write(path, map) {
+      return request({ action: "write", path, map: mapForDisk(map) });
+    },
+    list(workspaceDir) {
+      return request({ action: "list", workspaceDir });
+    },
+    pick({ workspaceDir, title, mode } = {}) {
+      return request({
+        action: "pick",
+        ...workspaceDir ? { workspaceDir } : {},
+        ...title ? { title } : {},
+        ...mode === "directory" ? { mode: "directory" } : {}
+      });
+    },
+    listDirectory(dir) {
+      return request({ action: "list", path: dir });
+    }
+  };
 }
+var mindmapFileApi = createMindmapFileApi();
 
 // src/Dialogs.jsx
-var import_react7 = __toESM(require("react"), 1);
 var TEMPLATE_LOOK = {
   blank: { theme: "classic", structure: "balanced" },
   project: { theme: "ocean", structure: "balanced" },
@@ -4922,10 +4893,10 @@ function TemplateThumb({ id }) {
     { x: 67, y: 22, leaves: 1, color: branches[2] },
     { x: 67, y: 47, leaves: 1, color: branches[3] }
   ];
-  return /* @__PURE__ */ import_react7.default.createElement("svg", { viewBox: "0 0 100 70", className: "mm-template-art", "aria-hidden": "true" }, /* @__PURE__ */ import_react7.default.createElement("rect", { width: "100", height: "70", rx: "12", fill: palette.bg }), main.map((item, index) => {
+  return /* @__PURE__ */ import_react6.default.createElement("svg", { viewBox: "0 0 100 70", className: "mm-template-art", "aria-hidden": "true" }, /* @__PURE__ */ import_react6.default.createElement("rect", { width: "100", height: "70", rx: "12", fill: palette.bg }), main.map((item, index) => {
     const rootX = 50;
     const rootY = 35;
-    return /* @__PURE__ */ import_react7.default.createElement("g", { key: index }, /* @__PURE__ */ import_react7.default.createElement(
+    return /* @__PURE__ */ import_react6.default.createElement("g", { key: index }, /* @__PURE__ */ import_react6.default.createElement(
       "path",
       {
         d: `M ${rootX} ${rootY} C ${(rootX + item.x) / 2} ${rootY}, ${(rootX + item.x) / 2} ${item.y}, ${item.x} ${item.y}`,
@@ -4934,15 +4905,15 @@ function TemplateThumb({ id }) {
         strokeWidth: "1.6",
         opacity: "0.8"
       }
-    ), /* @__PURE__ */ import_react7.default.createElement("rect", { x: item.x - 11, y: item.y - 3.2, width: "22", height: "6.4", rx: "3.2", fill: item.color.fill, stroke: item.color.stroke, strokeWidth: "0.8" }), Array.from({ length: item.leaves }).map((_, leafIndex) => {
+    ), /* @__PURE__ */ import_react6.default.createElement("rect", { x: item.x - 11, y: item.y - 3.2, width: "22", height: "6.4", rx: "3.2", fill: item.color.fill, stroke: item.color.stroke, strokeWidth: "0.8" }), Array.from({ length: item.leaves }).map((_, leafIndex) => {
       const dx = item.x < 50 ? -1 : 1;
       const leafY = item.y + (leafIndex === 0 ? -6 : 6);
-      return /* @__PURE__ */ import_react7.default.createElement("g", { key: leafIndex }, /* @__PURE__ */ import_react7.default.createElement("path", { d: `M ${item.x + dx * 11} ${item.y} L ${item.x + dx * 21} ${leafY}`, stroke: item.color.stroke, strokeWidth: "0.9", opacity: "0.65" }), /* @__PURE__ */ import_react7.default.createElement("circle", { cx: item.x + dx * 22, cy: leafY, r: "1.8", fill: item.color.stroke }));
+      return /* @__PURE__ */ import_react6.default.createElement("g", { key: leafIndex }, /* @__PURE__ */ import_react6.default.createElement("path", { d: `M ${item.x + dx * 11} ${item.y} L ${item.x + dx * 21} ${leafY}`, stroke: item.color.stroke, strokeWidth: "0.9", opacity: "0.65" }), /* @__PURE__ */ import_react6.default.createElement("circle", { cx: item.x + dx * 22, cy: leafY, r: "1.8", fill: item.color.stroke }));
     }));
-  }), /* @__PURE__ */ import_react7.default.createElement("circle", { cx: "50", cy: "35", r: "9", fill: palette.rootBg }), /* @__PURE__ */ import_react7.default.createElement("circle", { cx: "47.2", cy: "35", r: "1.35", fill: palette.rootText }), /* @__PURE__ */ import_react7.default.createElement("circle", { cx: "52.8", cy: "35", r: "1.35", fill: palette.rootText }));
+  }), /* @__PURE__ */ import_react6.default.createElement("circle", { cx: "50", cy: "35", r: "9", fill: palette.rootBg }), /* @__PURE__ */ import_react6.default.createElement("circle", { cx: "47.2", cy: "35", r: "1.35", fill: palette.rootText }), /* @__PURE__ */ import_react6.default.createElement("circle", { cx: "52.8", cy: "35", r: "1.35", fill: palette.rootText }));
 }
 function TemplateDialog({ open, onClose, onPick, t, Portal }) {
-  return /* @__PURE__ */ import_react7.default.createElement(
+  return /* @__PURE__ */ import_react6.default.createElement(
     Dialog,
     {
       open,
@@ -4953,7 +4924,7 @@ function TemplateDialog({ open, onClose, onPick, t, Portal }) {
       width: 820,
       closeLabel: t("common.close")
     },
-    /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-template-grid" }, TEMPLATE_IDS.map((id, index) => /* @__PURE__ */ import_react7.default.createElement(
+    /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-template-grid" }, TEMPLATE_IDS.map((id, index) => /* @__PURE__ */ import_react6.default.createElement(
       "button",
       {
         key: id,
@@ -4962,11 +4933,11 @@ function TemplateDialog({ open, onClose, onPick, t, Portal }) {
         "data-autofocus": index === 0 ? "" : void 0,
         onClick: () => onPick(id)
       },
-      /* @__PURE__ */ import_react7.default.createElement(TemplateThumb, { id }),
-      /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-template-title" }, templateTitle(id, t)),
-      /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-template-desc" }, t(`template.${id}.desc`))
+      /* @__PURE__ */ import_react6.default.createElement(TemplateThumb, { id }),
+      /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-template-title" }, templateTitle(id, t)),
+      /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-template-desc" }, t(`template.${id}.desc`))
     ))),
-    /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-dialog-note" }, t("dialog.templates.tip"))
+    /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-dialog-note" }, t("dialog.templates.tip"))
   );
 }
 function safeFilename(title) {
@@ -4984,6 +4955,18 @@ function downloadText(filename, text, mime) {
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
+function fileActionErrorText(reason, t) {
+  if (reason?.code === "picker-unavailable") return t("fileError.pickerUnavailable");
+  if (reason?.code === "picker-failed") return t("fileError.pickerFailed");
+  return reason instanceof Error ? reason.message : t("notice.importFileFailed");
+}
+function formatEditedTime(mtimeMs) {
+  if (!Number.isFinite(mtimeMs)) return "";
+  const date = new Date(mtimeMs);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 function ExportDialog({
   open,
   onClose,
@@ -4996,11 +4979,10 @@ function ExportDialog({
   workspaceDir,
   onImportPath
 }) {
-  const [outline, setOutline] = (0, import_react7.useState)("");
-  const [error, setError] = (0, import_react7.useState)("");
-  const [pathDraft, setPathDraft] = (0, import_react7.useState)("");
-  const [pathError, setPathError] = (0, import_react7.useState)("");
-  const [importing, setImporting] = (0, import_react7.useState)(false);
+  const [outline, setOutline] = (0, import_react6.useState)("");
+  const [error, setError] = (0, import_react6.useState)("");
+  const [pathError, setPathError] = (0, import_react6.useState)("");
+  const [importing, setImporting] = (0, import_react6.useState)(false);
   const selectedTopic = state.selection.kind === "topic";
   const mapTitle = map?.title || t("app.untitled");
   const notify2 = (key, tone = "info", params) => dispatch({ type: "NOTICE", key, tone, params });
@@ -5025,15 +5007,17 @@ function ExportDialog({
 `, "text/markdown");
     notify2("notice.downloadStarted");
   };
-  const importFile = async () => {
-    if (importing || !pathDraft.trim()) return;
+  const pickAndImport = async () => {
+    if (importing) return;
     setPathError("");
     setImporting(true);
     try {
-      await onImportPath?.(pathDraft);
+      const picked = await mindmapFileApi.pick({ workspaceDir, title: t("dialog.export.pickTitle") });
+      if (!picked || picked.cancelled || !picked.path) return;
+      await onImportPath?.(picked.path);
       onClose();
     } catch (reason) {
-      setPathError(reason instanceof Error ? reason.message : t("notice.importFileFailed"));
+      setPathError(fileActionErrorText(reason, t));
     } finally {
       setImporting(false);
     }
@@ -5053,7 +5037,7 @@ function ExportDialog({
     }
     onClose();
   };
-  return /* @__PURE__ */ import_react7.default.createElement(
+  return /* @__PURE__ */ import_react6.default.createElement(
     Dialog,
     {
       open,
@@ -5064,30 +5048,11 @@ function ExportDialog({
       width: 700,
       closeLabel: t("common.close")
     },
-    /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-export-grid" }, /* @__PURE__ */ import_react7.default.createElement("section", { className: "mm-export-card" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-export-head" }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-export-icon" }, /* @__PURE__ */ import_react7.default.createElement(Icon, { name: "file", size: 19 })), /* @__PURE__ */ import_react7.default.createElement("div", null, /* @__PURE__ */ import_react7.default.createElement("h3", null, t("dialog.export.jsonTitle")), /* @__PURE__ */ import_react7.default.createElement("p", null, t("dialog.export.jsonHint")))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-export-actions" }, /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "primary", icon: "download", onClick: exportJson }, t("dialog.export.downloadJson")), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "soft", icon: "download", onClick: exportLibrary }, t("dialog.export.downloadLibrary"))), /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-field-hint" }, t("dialog.export.mapCount", { count: mapCount }))), /* @__PURE__ */ import_react7.default.createElement("section", { className: "mm-export-card" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-export-head" }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-export-icon" }, /* @__PURE__ */ import_react7.default.createElement(Icon, { name: "note", size: 19 })), /* @__PURE__ */ import_react7.default.createElement("div", null, /* @__PURE__ */ import_react7.default.createElement("h3", null, t("dialog.export.markdownTitle")), /* @__PURE__ */ import_react7.default.createElement("p", null, t("dialog.export.markdownHint")))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-export-actions" }, /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "primary", icon: "copy", onClick: copyMarkdown }, t("dialog.export.copyMarkdown")), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "soft", icon: "download", onClick: exportMarkdown }, t("dialog.export.downloadMarkdown"))), /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-field-hint" }, t("dialog.export.markdownMapOnly")))),
-    /* @__PURE__ */ import_react7.default.createElement("section", { className: "mm-file-import" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-section-head" }, /* @__PURE__ */ import_react7.default.createElement("div", null, /* @__PURE__ */ import_react7.default.createElement("h3", null, t("dialog.export.importFileTitle")), /* @__PURE__ */ import_react7.default.createElement("p", null, t("dialog.export.importFileHint")))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-file-import-row" }, /* @__PURE__ */ import_react7.default.createElement(
-      "input",
-      {
-        className: "mm-field mm-path-field",
-        value: pathDraft,
-        "aria-label": t("dialog.export.importFileTitle"),
-        placeholder: t("dialog.export.importFilePlaceholder"),
-        spellCheck: false,
-        onChange: (event) => {
-          setPathDraft(event.target.value);
-          setPathError("");
-        },
-        onKeyDown: (event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            void importFile();
-          }
-        }
-      }
-    ), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "primary", icon: "upload", disabled: !pathDraft.trim() || importing, onClick: () => {
-      void importFile();
-    } }, importing ? t("dialog.export.importing") : t("dialog.export.importFileButton"))), /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-field-hint" }, workspaceDir ? t("dialog.export.workspaceHint", { dir: workspaceDir }) : t("dialog.export.noWorkspaceHint")), /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-field-hint" }, t("dialog.export.singleFileHint")), pathError ? /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-error", role: "alert" }, /* @__PURE__ */ import_react7.default.createElement(Icon, { name: "warning", size: 14 }), " ", pathError) : null),
-    /* @__PURE__ */ import_react7.default.createElement("section", { className: "mm-outline-import" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-section-head" }, /* @__PURE__ */ import_react7.default.createElement("div", null, /* @__PURE__ */ import_react7.default.createElement("h3", null, t("dialog.export.outlineTitle")), /* @__PURE__ */ import_react7.default.createElement("p", null, t("dialog.export.outlineHint")))), /* @__PURE__ */ import_react7.default.createElement(
+    /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-export-grid" }, /* @__PURE__ */ import_react6.default.createElement("section", { className: "mm-export-card" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-export-head" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-export-icon" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "file", size: 19 })), /* @__PURE__ */ import_react6.default.createElement("div", null, /* @__PURE__ */ import_react6.default.createElement("h3", null, t("dialog.export.jsonTitle")), /* @__PURE__ */ import_react6.default.createElement("p", null, t("dialog.export.jsonHint")))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-export-actions" }, /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "primary", icon: "download", onClick: exportJson }, t("dialog.export.downloadJson")), /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "soft", icon: "download", onClick: exportLibrary }, t("dialog.export.downloadLibrary"))), /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-field-hint" }, t("dialog.export.mapCount", { count: mapCount }))), /* @__PURE__ */ import_react6.default.createElement("section", { className: "mm-export-card" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-export-head" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-export-icon" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "note", size: 19 })), /* @__PURE__ */ import_react6.default.createElement("div", null, /* @__PURE__ */ import_react6.default.createElement("h3", null, t("dialog.export.markdownTitle")), /* @__PURE__ */ import_react6.default.createElement("p", null, t("dialog.export.markdownHint")))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-export-actions" }, /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "primary", icon: "copy", onClick: copyMarkdown }, t("dialog.export.copyMarkdown")), /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "soft", icon: "download", onClick: exportMarkdown }, t("dialog.export.downloadMarkdown"))), /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-field-hint" }, t("dialog.export.markdownMapOnly")))),
+    /* @__PURE__ */ import_react6.default.createElement("section", { className: "mm-file-import" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-section-head" }, /* @__PURE__ */ import_react6.default.createElement("div", null, /* @__PURE__ */ import_react6.default.createElement("h3", null, t("dialog.export.importFileTitle")), /* @__PURE__ */ import_react6.default.createElement("p", null, t("dialog.export.importFileHint")))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-file-import-row" }, /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "primary", icon: "folder", disabled: importing, onClick: () => {
+      void pickAndImport();
+    } }, importing ? t("dialog.export.importing") : t("dialog.export.importFileButton"))), /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-field-hint" }, workspaceDir ? t("dialog.export.workspaceHint", { dir: workspaceDir }) : t("dialog.export.noWorkspaceHint")), /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-field-hint" }, t("dialog.export.singleFileHint")), pathError ? /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-error", role: "alert" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "warning", size: 14 }), " ", pathError) : null),
+    /* @__PURE__ */ import_react6.default.createElement("section", { className: "mm-outline-import" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-section-head" }, /* @__PURE__ */ import_react6.default.createElement("div", null, /* @__PURE__ */ import_react6.default.createElement("h3", null, t("dialog.export.outlineTitle")), /* @__PURE__ */ import_react6.default.createElement("p", null, t("dialog.export.outlineHint")))), /* @__PURE__ */ import_react6.default.createElement(
       "textarea",
       {
         className: "mm-field mm-field-multiline mm-outline-field",
@@ -5101,11 +5066,99 @@ function ExportDialog({
           setError("");
         }
       }
-    ), error ? /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-error", role: "alert" }, /* @__PURE__ */ import_react7.default.createElement(Icon, { name: "warning", size: 14 }), " ", error) : null, /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-export-actions" }, /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "soft", icon: "child", disabled: !outline.trim() || !selectedTopic, onClick: () => importOutline("add") }, t("dialog.export.addUnder")), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "primary", icon: "template", disabled: !outline.trim(), onClick: () => importOutline("new") }, t("dialog.export.asNew"))), !selectedTopic ? /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-field-hint" }, t("dialog.export.selectTopicHint")) : null)
+    ), error ? /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-error", role: "alert" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "warning", size: 14 }), " ", error) : null, /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-export-actions" }, /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "soft", icon: "child", disabled: !outline.trim() || !selectedTopic, onClick: () => importOutline("add") }, t("dialog.export.addUnder")), /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "primary", icon: "template", disabled: !outline.trim(), onClick: () => importOutline("new") }, t("dialog.export.asNew"))), !selectedTopic ? /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-field-hint" }, t("dialog.export.selectTopicHint")) : null)
   );
 }
+function OpenMapPopover({ open, onClose, t, workspaceDir, onOpenPath }) {
+  const [files, setFiles] = (0, import_react6.useState)([]);
+  const [loading, setLoading] = (0, import_react6.useState)(false);
+  const [listFailed, setListFailed] = (0, import_react6.useState)(false);
+  const [reloadTick, setReloadTick] = (0, import_react6.useState)(0);
+  const [pathError, setPathError] = (0, import_react6.useState)("");
+  const [opening, setOpening] = (0, import_react6.useState)("");
+  const panelRef = (0, import_react6.useRef)(null);
+  (0, import_react6.useEffect)(() => {
+    if (!open) return;
+    setPathError("");
+    setOpening("");
+  }, [open]);
+  (0, import_react6.useEffect)(() => {
+    if (!open) return void 0;
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose?.();
+    };
+    document.addEventListener("keydown", onKeyDown, true);
+    const timer = window.setTimeout(() => panelRef.current?.focus?.({ preventScroll: true }), 20);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [open, onClose]);
+  (0, import_react6.useEffect)(() => {
+    if (!open) return void 0;
+    let cancelled = false;
+    if (!workspaceDir) {
+      setFiles([]);
+      setLoading(false);
+      setListFailed(false);
+      return void 0;
+    }
+    setLoading(true);
+    setListFailed(false);
+    mindmapFileApi.list(workspaceDir).then((result) => {
+      if (cancelled) return;
+      setFiles(Array.isArray(result?.files) ? result.files : []);
+      setLoading(false);
+    }).catch(() => {
+      if (cancelled) return;
+      setFiles([]);
+      setLoading(false);
+      setListFailed(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, workspaceDir, reloadTick]);
+  if (!open) return null;
+  const openPath = async (rawPath) => {
+    const input = String(rawPath ?? "").trim();
+    if (!input) {
+      setPathError(t("fileError.pathRequired"));
+      return;
+    }
+    setPathError("");
+    setOpening(input);
+    try {
+      await onOpenPath?.(input);
+      onClose();
+    } catch (reason) {
+      setPathError(reason instanceof Error ? reason.message : t("notice.importFileFailed"));
+    } finally {
+      setOpening("");
+    }
+  };
+  const fileRow = (file) => /* @__PURE__ */ import_react6.default.createElement(
+    "button",
+    {
+      key: file.path,
+      type: "button",
+      role: "listitem",
+      className: "mm-open-row",
+      disabled: !!opening,
+      onClick: () => {
+        void openPath(file.path);
+      }
+    },
+    /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-open-icon", "aria-hidden": "true" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "file", size: 16 })),
+    /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-open-main" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-open-titlerow" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-open-title" }, file.title || file.name), /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-open-time" }, formatEditedTime(file.mtimeMs))), /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-open-path", title: file.path }, file.path))
+  );
+  return /* @__PURE__ */ import_react6.default.createElement(import_react6.default.Fragment, null, /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "mm-open-backdrop", "aria-label": t("common.close"), onClick: onClose }), /* @__PURE__ */ import_react6.default.createElement("div", { ref: panelRef, className: "mm-open-popover", role: "dialog", "aria-label": t("dialog.open.title"), tabIndex: -1 }, /* @__PURE__ */ import_react6.default.createElement("header", { className: "mm-open-head" }, /* @__PURE__ */ import_react6.default.createElement("h2", null, t("dialog.open.title")), /* @__PURE__ */ import_react6.default.createElement(IconButton, { icon: "close", label: t("common.close"), size: 16, onClick: onClose })), pathError ? /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-error", role: "alert" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "warning", size: 14 }), " ", pathError) : null, loading ? /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-open-note" }, t("dialog.open.loading")) : listFailed ? /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-error", role: "alert" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "warning", size: 14 }), " ", t("dialog.open.loadFailed"), /* @__PURE__ */ import_react6.default.createElement(Button, { variant: "ghost", size: "sm", icon: "undo", onClick: () => setReloadTick((value) => value + 1) }, t("dialog.open.retry"))) : files.length === 0 ? /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-open-note" }, t("dialog.open.empty")) : /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-open-list", role: "list" }, files.map(fileRow))));
+}
 function ShortcutsDialog({ open, onClose, t, Portal }) {
-  const mac = (0, import_react7.useMemo)(() => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform), []);
+  const mac = (0, import_react6.useMemo)(() => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform), []);
   const mod = mac ? "\u2318" : "Ctrl";
   const alt = mac ? "\u2325" : "Alt";
   const groups = [
@@ -5164,7 +5217,7 @@ function ShortcutsDialog({ open, onClose, t, Portal }) {
       ]
     }
   ];
-  return /* @__PURE__ */ import_react7.default.createElement(
+  return /* @__PURE__ */ import_react6.default.createElement(
     Dialog,
     {
       open,
@@ -5175,85 +5228,10 @@ function ShortcutsDialog({ open, onClose, t, Portal }) {
       width: 760,
       closeLabel: t("common.close")
     },
-    /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-shortcuts-grid" }, groups.map((group) => /* @__PURE__ */ import_react7.default.createElement("section", { key: group.title, className: "mm-shortcut-group" }, /* @__PURE__ */ import_react7.default.createElement("h3", null, t(group.title)), group.rows.map(([keys, label]) => /* @__PURE__ */ import_react7.default.createElement("div", { key: `${label}:${keys.join("+")}`, className: "mm-shortcut-row" }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-shortcut-keys" }, keys.map((key) => /* @__PURE__ */ import_react7.default.createElement(Kbd, { key }, key))), /* @__PURE__ */ import_react7.default.createElement("span", null, t(label))))))),
-    /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-dialog-note" }, /* @__PURE__ */ import_react7.default.createElement(Icon, { name: "info", size: 14 }), " ", t("dialog.shortcuts.note"))
+    /* @__PURE__ */ import_react6.default.createElement("div", { className: "mm-shortcuts-grid" }, groups.map((group) => /* @__PURE__ */ import_react6.default.createElement("section", { key: group.title, className: "mm-shortcut-group" }, /* @__PURE__ */ import_react6.default.createElement("h3", null, t(group.title)), group.rows.map(([keys, label]) => /* @__PURE__ */ import_react6.default.createElement("div", { key: `${label}:${keys.join("+")}`, className: "mm-shortcut-row" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "mm-shortcut-keys" }, keys.map((key) => /* @__PURE__ */ import_react6.default.createElement(Kbd, { key }, key))), /* @__PURE__ */ import_react6.default.createElement("span", null, t(label))))))),
+    /* @__PURE__ */ import_react6.default.createElement("p", { className: "mm-dialog-note" }, /* @__PURE__ */ import_react6.default.createElement(Icon, { name: "info", size: 14 }), " ", t("dialog.shortcuts.note"))
   );
 }
-function ConfirmDialog({ open, title, body, confirmLabel, cancelLabel, onConfirm, onClose, t, Portal }) {
-  return /* @__PURE__ */ import_react7.default.createElement(
-    Dialog,
-    {
-      open,
-      onClose,
-      title,
-      Portal,
-      width: 430,
-      closeLabel: t("common.close"),
-      footer: /* @__PURE__ */ import_react7.default.createElement(import_react7.default.Fragment, null, /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "ghost", onClick: onClose }, cancelLabel ?? t("common.cancel")), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "danger-solid", icon: "trash", onClick: onConfirm }, confirmLabel ?? t("common.delete")))
-    },
-    /* @__PURE__ */ import_react7.default.createElement("p", { className: "mm-confirm-body" }, body)
-  );
-}
-
-// src/fileProtocol.js
-var MINDMAP_FILE_ROUTE = "/api/mindmap/file";
-
-// src/fileClient.js
-var FileApiError = class extends Error {
-  constructor(message, { code = "file-error", status = 0 } = {}) {
-    super(message);
-    this.name = "FileApiError";
-    this.code = code;
-    this.status = status;
-  }
-};
-function createMindmapFileApi(fetcher = (input, init) => fetch(input, init)) {
-  async function request(payload) {
-    let response;
-    try {
-      response = await fetcher(MINDMAP_FILE_ROUTE, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-    } catch {
-      throw new FileApiError("The Host file service could not be reached.", { code: "network" });
-    }
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      throw new FileApiError(`The Host file service answered with HTTP ${response.status}.`, {
-        code: "invalid-response",
-        status: response.status
-      });
-    }
-    if (!response.ok || !data?.ok) {
-      throw new FileApiError(data?.error?.message ?? `File request failed (HTTP ${response.status}).`, {
-        code: data?.error?.code ?? "file-error",
-        status: response.status
-      });
-    }
-    return data;
-  }
-  return {
-    read(path, workspaceDir) {
-      return request({
-        action: "read",
-        path,
-        ...workspaceDir ? { workspaceDir } : {}
-      });
-    },
-    create(workspaceDir, title, map) {
-      return request({ action: "create", workspaceDir, title, map: mapForDisk(map) });
-    },
-    write(path, map) {
-      return request({ action: "write", path, map: mapForDisk(map) });
-    }
-  };
-}
-var mindmapFileApi = createMindmapFileApi();
 
 // src/fileSync.js
 var CREATE_DELAY_MS = 40;
@@ -5819,6 +5797,115 @@ var MINDMAP_CSS = `
   background: var(--mm-border);
 }
 
+/* ---------- Open map tabs ---------- */
+
+.mm-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 5px;
+  padding: 7px 13px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--mm-border);
+  background: var(--mm-layer-2);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mm-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.mm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  max-width: 220px;
+  padding: 6px 7px 6px 12px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  outline: none;
+  background: color-mix(in srgb, var(--mm-text) 5%, transparent);
+  color: var(--mm-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.mm-tab::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mm-muted) 55%, transparent);
+}
+
+.mm-tab:hover {
+  background: color-mix(in srgb, var(--mm-text) 9%, transparent);
+  color: var(--mm-text);
+}
+
+.mm-tab:focus-visible {
+  border-color: var(--mm-accent);
+}
+
+.mm-tab.is-active {
+  border-color: color-mix(in srgb, var(--mm-accent) 45%, var(--mm-border));
+  background: color-mix(in srgb, var(--mm-accent) 14%, var(--mm-layer));
+  box-shadow: inset 0 2px 0 var(--mm-accent);
+  color: var(--mm-text);
+  font-weight: 650;
+}
+
+.mm-tab.is-active::before {
+  background: var(--mm-accent);
+}
+
+.mm-tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mm-tab-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  outline: none;
+  background: transparent;
+  color: var(--mm-muted);
+  cursor: pointer;
+  opacity: 0.65;
+  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.mm-tab-close:hover {
+  background: color-mix(in srgb, var(--mm-text) 12%, transparent);
+  color: var(--mm-text);
+  opacity: 1;
+}
+
+.mm-tab-close:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mm-accent) 35%, transparent);
+  opacity: 1;
+}
+
+.mm-tab.is-active .mm-tab-close {
+  opacity: 0.8;
+}
+
 /* ---------- Buttons and fields ---------- */
 
 .mm-btn {
@@ -5858,7 +5945,6 @@ var MINDMAP_CSS = `
 .mm-theme-card:focus-visible,
 .mm-template-card:focus-visible,
 .mm-switch:focus-visible,
-.mm-map-open:focus-visible,
 .mm-inspector-tab:focus-visible,
 .mm-zoom-value:focus-visible,
 .mm-mode-chip:focus-visible,
@@ -6039,18 +6125,6 @@ var MINDMAP_CSS = `
   min-height: 0;
 }
 
-.mm-library {
-  position: relative;
-  z-index: 34;
-  display: flex;
-  flex: 0 0 256px;
-  flex-direction: column;
-  width: 256px;
-  min-height: 0;
-  border-right: 1px solid var(--mm-border);
-  background: var(--mm-layer);
-}
-
 .mm-inspector {
   position: relative;
   z-index: 34;
@@ -6084,214 +6158,6 @@ var MINDMAP_CSS = `
   color: var(--mm-muted);
   font-size: 11.5px;
   line-height: 1.4;
-}
-
-.mm-library-tools {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  gap: 8px;
-  padding: 6px 12px 10px;
-}
-
-.mm-new-map {
-  width: 100%;
-}
-
-.mm-search {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 9px;
-  border: 1px solid var(--mm-border);
-  border-radius: 9px;
-  background: var(--mm-bg);
-  color: var(--mm-muted);
-  transition: border-color 120ms ease;
-}
-
-.mm-search:focus-within {
-  border-color: var(--mm-accent);
-}
-
-.mm-search input {
-  width: 100%;
-  min-width: 0;
-  padding: 7px 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--mm-text);
-  font: inherit;
-  font-size: 12.5px;
-}
-
-.mm-search input::placeholder {
-  color: var(--mm-muted);
-}
-
-.mm-search input::-webkit-search-cancel-button {
-  opacity: 0.55;
-}
-
-.mm-map-list {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 2px 8px 12px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--mm-text) 22%, transparent) transparent;
-}
-
-.mm-map-row {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-bottom: 4px;
-  padding: 3px 4px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-
-.mm-map-row:hover {
-  background: var(--mm-hover);
-}
-
-.mm-map-row.is-active {
-  border-color: color-mix(in srgb, var(--mm-accent) 28%, transparent);
-  background: var(--mm-active);
-}
-
-.mm-map-open {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  padding: 5px;
-  border: 0;
-  border-radius: 8px;
-  outline: none;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.mm-map-thumb {
-  flex: 0 0 auto;
-  display: block;
-  width: 50px;
-  height: 34px;
-  border-radius: 8px;
-}
-
-.mm-map-meta {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.mm-map-title {
-  overflow: hidden;
-  color: var(--mm-text);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mm-map-sub {
-  overflow: hidden;
-  color: var(--mm-muted);
-  font-size: 10.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mm-map-actions {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 0;
-  opacity: 0;
-  transition: opacity 120ms ease;
-}
-
-.mm-map-row:hover .mm-map-actions,
-.mm-map-row:focus-within .mm-map-actions {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .mm-map-actions {
-    opacity: 1;
-  }
-}
-
-.mm-map-actions .mm-icon-btn {
-  width: 25px;
-  height: 25px;
-  border-radius: 7px;
-  color: var(--mm-muted);
-}
-
-.mm-map-actions .mm-icon-btn:hover {
-  color: var(--mm-text);
-}
-
-.mm-map-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 30px 16px;
-  color: var(--mm-muted);
-  font-size: 12px;
-  text-align: center;
-}
-
-.mm-map-empty p {
-  margin: 0;
-  line-height: 1.5;
-}
-
-.mm-library-foot {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  gap: 5px;
-  padding: 11px 13px 12px;
-  border-top: 1px solid var(--mm-border);
-  background: var(--mm-layer);
-}
-
-.mm-save-note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--mm-muted);
-  font-size: 11.5px;
-}
-
-.mm-save-note.is-error {
-  color: var(--mm-danger);
-}
-
-.mm-library-hint {
-  margin: 0;
-  color: var(--mm-muted);
-  font-size: 10.5px;
-  opacity: 0.86;
-}
-
-.mm-library-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin-top: 3px;
 }
 
 .mm-inspector-tabs {
@@ -7301,6 +7167,9 @@ var MINDMAP_CSS = `
   bottom: 18px;
   left: 50%;
   z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 6px 12px;
   border: 1px solid var(--mm-border);
   border-radius: 999px;
@@ -7366,17 +7235,6 @@ var MINDMAP_CSS = `
   width: min(350px, calc(100vw - 44px));
   max-width: 92%;
   box-shadow: -18px 0 50px -30px var(--mm-shadow-color), -2px 0 12px -8px var(--mm-shadow-soft);
-}
-
-.mm-app.is-mobile .mm-library {
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 42;
-  width: min(286px, 90vw);
-  max-width: 92%;
-  box-shadow: 18px 0 50px -30px var(--mm-shadow-color), 2px 0 12px -8px var(--mm-shadow-soft);
 }
 
 .mm-app.is-mobile .mm-inspector {
@@ -7559,6 +7417,172 @@ var MINDMAP_CSS = `
 
 .mm-file-import-row .mm-btn {
   flex: 0 0 auto;
+}
+
+.mm-open-note {
+  margin: 6px 2px;
+  color: var(--mm-muted);
+  font-size: 12px;
+}
+
+.mm-open-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 69;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.mm-open-popover {
+  position: absolute;
+  top: 60px;
+  right: 13px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  width: min(480px, calc(100vw - 24px));
+  max-height: min(560px, calc(100vh - 84px));
+  padding: 14px 14px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--mm-border);
+  border-radius: 14px;
+  outline: none;
+  background: var(--mm-layer);
+  color: var(--mm-text);
+  font-family: var(--mm-font);
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 24px 60px -24px var(--mm-shadow-color), 0 2px 12px -6px var(--mm-shadow-soft);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mm-text) 22%, transparent) transparent;
+}
+
+.mm-open-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.mm-open-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.mm-open-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(420px, calc(100vh - 130px));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mm-text) 22%, transparent) transparent;
+}
+
+.mm-open-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--mm-border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--mm-bg);
+  color: var(--mm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.mm-open-row:hover {
+  background: var(--mm-hover);
+  border-color: var(--mm-border-strong);
+}
+
+.mm-open-row:focus-visible {
+  border-color: var(--mm-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mm-accent) 25%, transparent);
+}
+
+.mm-open-row:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mm-open-row.is-current {
+  border-color: color-mix(in srgb, var(--mm-accent) 35%, transparent);
+  background: var(--mm-active);
+}
+
+.mm-open-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--mm-layer-2);
+  color: var(--mm-muted);
+}
+
+.mm-open-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mm-open-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mm-open-titlerow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mm-open-time {
+  flex: 0 0 auto;
+  color: var(--mm-muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mm-open-path {
+  overflow: hidden;
+  color: var(--mm-muted);
+  font-family: var(--mm-mono);
+  font-size: 10.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mm-open-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mm-accent) 15%, transparent);
+  color: var(--mm-accent);
+  font-size: 10.5px;
+  font-weight: 650;
 }
 
 .mm-file-card {
@@ -7823,15 +7847,20 @@ var MINDMAP_CSS = `
     padding: 4px 6px;
     font-size: 13px;
   }
-  .mm-export-trigger {
+  .mm-topbar-actions .mm-btn {
     width: 32px;
     padding: 0;
   }
-  .mm-export-trigger .mm-btn-label {
+  .mm-topbar-actions .mm-btn .mm-btn-label {
     display: none;
   }
   .mm-topbar-divider {
     display: none;
+  }
+  .mm-open-popover {
+    right: 8px;
+    left: 8px;
+    width: auto;
   }
   .mm-dialog-backdrop {
     padding: 12px;
@@ -7922,8 +7951,8 @@ var MINDMAP_CSS = `
 
 // src/MindmapApp.jsx
 function useWindowWidth() {
-  const [width, setWidth] = (0, import_react8.useState)(() => typeof window === "undefined" ? 1440 : window.innerWidth);
-  (0, import_react8.useEffect)(() => {
+  const [width, setWidth] = (0, import_react7.useState)(() => typeof window === "undefined" ? 1440 : window.innerWidth);
+  (0, import_react7.useEffect)(() => {
     const onResize = () => setWidth(window.innerWidth);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -7936,20 +7965,20 @@ function loadSavedState(t) {
   return createInitialState(t, { failed: stored.failed });
 }
 function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
-  const [state, dispatch] = (0, import_react8.useReducer)(reducer, t, loadSavedState);
+  const [state, dispatch] = (0, import_react7.useReducer)(reducer, t, loadSavedState);
   const map = currentMapOf(state);
-  const measured = (0, import_react8.useMemo)(
+  const measured = (0, import_react7.useMemo)(
     () => measureMap(map),
     [map.id, map.rootId, map.structure, map.nodes, map.boundaries]
   );
-  const [fileStates, setFileStates] = (0, import_react8.useState)({});
-  const tRef = (0, import_react8.useRef)(t);
-  const libraryRef = (0, import_react8.useRef)(state.library);
-  const dispatchRef = (0, import_react8.useRef)(dispatch);
+  const [fileStates, setFileStates] = (0, import_react7.useState)({});
+  const tRef = (0, import_react7.useRef)(t);
+  const libraryRef = (0, import_react7.useRef)(state.library);
+  const dispatchRef = (0, import_react7.useRef)(dispatch);
   tRef.current = t;
   libraryRef.current = state.library;
   dispatchRef.current = dispatch;
-  const fileSyncRef = (0, import_react8.useRef)(null);
+  const fileSyncRef = (0, import_react7.useRef)(null);
   if (fileSyncRef.current === null) {
     fileSyncRef.current = new WorkspaceFileSync({
       api: mindmapFileApi,
@@ -7994,37 +8023,28 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
   const compact = width < 2e3;
   const narrow = width < 1180;
   const mobile = width < 840;
-  const wasNarrow = (0, import_react8.useRef)(narrow);
-  const wasMobile = (0, import_react8.useRef)(mobile);
-  const wasCompact = (0, import_react8.useRef)(compact);
-  const saveWarned = (0, import_react8.useRef)({ error: false, unavailable: false });
-  const [libraryOpen, setLibraryOpen] = (0, import_react8.useState)(!mobile);
-  const [inspectorOpen, setInspectorOpen] = (0, import_react8.useState)(!compact);
-  const [inspectorTab, setInspectorTab] = (0, import_react8.useState)("topic");
-  const [noteFocusTick, setNoteFocusTick] = (0, import_react8.useState)(0);
-  const [dialog, setDialog] = (0, import_react8.useState)(null);
-  const [confirm, setConfirm] = (0, import_react8.useState)(null);
-  const [saveStatus, setSaveStatus] = (0, import_react8.useState)("saved");
-  const PortalView = Portal ?? import_react8.default.Fragment;
-  (0, import_react8.useEffect)(() => {
+  const wasNarrow = (0, import_react7.useRef)(narrow);
+  const wasCompact = (0, import_react7.useRef)(compact);
+  const saveWarned = (0, import_react7.useRef)({ error: false, unavailable: false });
+  const [inspectorOpen, setInspectorOpen] = (0, import_react7.useState)(!compact);
+  const [inspectorTab, setInspectorTab] = (0, import_react7.useState)("topic");
+  const [noteFocusTick, setNoteFocusTick] = (0, import_react7.useState)(0);
+  const [dialog, setDialog] = (0, import_react7.useState)(null);
+  const [saveStatus, setSaveStatus] = (0, import_react7.useState)("saved");
+  const PortalView = Portal ?? import_react7.default.Fragment;
+  (0, import_react7.useEffect)(() => {
     if (wasNarrow.current !== narrow) {
       wasNarrow.current = narrow;
       setInspectorOpen(!narrow && !compact);
-      if (narrow) setLibraryOpen(!mobile);
     }
-    if (wasMobile.current !== mobile) {
-      wasMobile.current = mobile;
-      if (!narrow) setLibraryOpen(true);
-    }
-  }, [narrow, mobile, compact]);
-  (0, import_react8.useEffect)(() => {
+  }, [narrow, compact]);
+  (0, import_react7.useEffect)(() => {
     if (wasCompact.current !== compact) {
       wasCompact.current = compact;
       setInspectorOpen(!compact);
-      if (compact) setLibraryOpen(!mobile);
     }
-  }, [compact, mobile]);
-  (0, import_react8.useEffect)(() => {
+  }, [compact]);
+  (0, import_react7.useEffect)(() => {
     let target;
     try {
       target = globalThis.localStorage;
@@ -8056,12 +8076,12 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
     }, 180);
     return () => window.clearTimeout(timer);
   }, [state.library]);
-  (0, import_react8.useEffect)(() => {
+  (0, import_react7.useEffect)(() => {
     if (!state.notice) return void 0;
     const timer = window.setTimeout(() => dispatch({ type: "CLEAR_NOTICE", id: state.notice.id }), 4200);
     return () => window.clearTimeout(timer);
   }, [state.notice]);
-  (0, import_react8.useEffect)(() => () => {
+  (0, import_react7.useEffect)(() => () => {
     let target;
     try {
       target = globalThis.localStorage;
@@ -8073,31 +8093,28 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
     } catch {
     }
   }, []);
-  (0, import_react8.useEffect)(() => {
+  (0, import_react7.useEffect)(() => {
     fileSyncRef.current?.update(state.library, workspaceDir);
   }, [state.library, workspaceDir]);
-  (0, import_react8.useEffect)(() => () => {
+  (0, import_react7.useEffect)(() => () => {
     fileSyncRef.current?.flush();
   }, []);
-  const closeLibrary = (0, import_react8.useCallback)(() => setLibraryOpen(false), []);
-  const closeInspector = (0, import_react8.useCallback)(() => setInspectorOpen(false), []);
-  const selectMap = (id) => {
-    dispatch({ type: "SWITCH_MAP", id });
-    setInspectorTab("topic");
-    setNoteFocusTick(0);
-    if (mobile) setLibraryOpen(false);
-  };
-  const openNote = (0, import_react8.useCallback)((id) => {
+  const closeInspector = (0, import_react7.useCallback)(() => setInspectorOpen(false), []);
+  const openNote = (0, import_react7.useCallback)((id) => {
     dispatch({ type: "SELECT", kind: "topic", id });
     setInspectorTab("topic");
     setInspectorOpen(true);
-    if (narrow) setLibraryOpen(false);
     setNoteFocusTick((value) => value + 1);
-  }, [narrow]);
-  const openExport = (0, import_react8.useCallback)(() => setDialog("export"), []);
-  const openHelp = (0, import_react8.useCallback)(() => setDialog("shortcuts"), []);
-  const openTemplates = (0, import_react8.useCallback)(() => setDialog("templates"), []);
-  const closeDialog = (0, import_react8.useCallback)(() => setDialog(null), []);
+  }, []);
+  const openExport = (0, import_react7.useCallback)(() => setDialog("export"), []);
+  const openHelp = (0, import_react7.useCallback)(() => setDialog("shortcuts"), []);
+  const openTemplates = (0, import_react7.useCallback)(() => setDialog("templates"), []);
+  const closeDialog = (0, import_react7.useCallback)(() => setDialog(null), []);
+  const switchMap = (0, import_react7.useCallback)((id) => {
+    dispatch({ type: "SWITCH_MAP", id });
+    setInspectorTab("topic");
+    setNoteFocusTick(0);
+  }, []);
   const importMapPath = async (rawPath) => {
     const input = String(rawPath ?? "").trim();
     if (!input) throw new Error(t("fileError.pathRequired"));
@@ -8121,14 +8138,30 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
       dispatch({ type: "IMPORT_FILE_MAP", map: prepared.maps[0], path: read.path, mtimeMs: read.mtimeMs });
       setInspectorTab("topic");
       setNoteFocusTick(0);
-      if (mobile) setLibraryOpen(false);
       return { keptPath: true, count: 1, path: read.path };
     }
     dispatch({ type: "IMPORT_MAPS", maps: prepared.maps, skipped: prepared.skipped });
     setInspectorTab("topic");
     setNoteFocusTick(0);
-    if (mobile) setLibraryOpen(false);
     return { keptPath: false, count: prepared.maps.length, path: null };
+  };
+  const openExistingMapPath = async (rawPath) => {
+    const input = String(rawPath ?? "").trim();
+    const normalize = (value) => String(value).replace(/\\/g, "/").replace(/\/+$/g, "");
+    const windowsPath = /^(?:[A-Za-z]:\/|\/\/)/;
+    const target = normalize(input);
+    const existing = libraryRef.current?.maps?.find((item) => {
+      if (!item.file?.path) return false;
+      const other = normalize(item.file.path);
+      return windowsPath.test(target) && windowsPath.test(other) ? target.toLowerCase() === other.toLowerCase() : target === other;
+    });
+    if (existing) {
+      dispatch({ type: "SWITCH_MAP", id: existing.id });
+      setInspectorTab("topic");
+      setNoteFocusTick(0);
+      return { keptPath: true, count: 1, path: existing.file.path };
+    }
+    return importMapPath(input);
   };
   const pickTemplate = (templateId) => {
     const nextMap = createTemplate(templateId, t);
@@ -8136,50 +8169,9 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
     setDialog(null);
     setInspectorTab("topic");
     setNoteFocusTick(0);
-    if (mobile) setLibraryOpen(false);
   };
-  const toggleLibrary = () => {
-    setLibraryOpen((value) => {
-      const next = !value;
-      if (next && mobile) setInspectorOpen(false);
-      return next;
-    });
-  };
-  const toggleInspector = () => {
-    setInspectorOpen((value) => {
-      const next = !value;
-      if (next && narrow) setLibraryOpen(false);
-      return next;
-    });
-  };
-  const requestDeleteMap = (id) => {
-    if (state.library.maps.length <= 1) {
-      dispatch({ type: "NOTICE", key: "notice.lastMap", tone: "info" });
-      return;
-    }
-    const target = state.library.maps.find((item) => item.id === id);
-    if (!target) return;
-    setConfirm({
-      kind: "map",
-      id,
-      title: target.title || t("app.untitled"),
-      filePath: target.file?.path ?? null
-    });
-  };
-  const confirmAction = () => {
-    if (confirm?.kind === "map") {
-      const deletingCurrent = confirm.id === state.library.currentMapId;
-      dispatch({ type: "DELETE_MAP", id: confirm.id });
-      setConfirm(null);
-      setInspectorTab("topic");
-      window.requestAnimationFrame(() => {
-        const app = document.querySelector(".mm-app");
-        const target = deletingCurrent ? app?.querySelector(".mm-surface") : app?.querySelector('.mm-library .mm-map-open[aria-current="page"]') ?? app?.querySelector(".mm-library .mm-new-map") ?? app?.querySelector(".mm-surface");
-        target?.focus?.({ preventScroll: true });
-      });
-    }
-  };
-  const backdropVisible = narrow && inspectorOpen || mobile && libraryOpen;
+  const toggleInspector = () => setInspectorOpen((value) => !value);
+  const backdropVisible = narrow && inspectorOpen;
   const noticeMessage = state.notice ? t(state.notice.key, state.notice.params) : "";
   const currentTitle = map.title || "";
   const fileInfo = fileStates[map.id];
@@ -8200,7 +8192,7 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
     ...fileInfo?.message ? { message: fileInfo.message } : {}
   };
   if (inspectorFileStatus.state === "local" && workspaceDir) inspectorFileStatus.state = "saving";
-  return /* @__PURE__ */ import_react8.default.createElement("div", { className: cx("mm-app", narrow && "is-narrow", mobile && "is-mobile"), "data-mm-app": true }, /* @__PURE__ */ import_react8.default.createElement("style", null, MINDMAP_CSS), /* @__PURE__ */ import_react8.default.createElement("header", { className: "mm-topbar" }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "mm-brand" }, /* @__PURE__ */ import_react8.default.createElement("span", { className: "mm-brand-mark", "aria-hidden": "true" }, /* @__PURE__ */ import_react8.default.createElement(MindmapGlyph, { size: 20 })), /* @__PURE__ */ import_react8.default.createElement("span", { className: "mm-brand-name" }, "mindmap")), /* @__PURE__ */ import_react8.default.createElement("div", { className: "mm-topbar-title" }, /* @__PURE__ */ import_react8.default.createElement(
+  return /* @__PURE__ */ import_react7.default.createElement("div", { className: cx("mm-app", narrow && "is-narrow", mobile && "is-mobile"), "data-mm-app": true }, /* @__PURE__ */ import_react7.default.createElement("style", null, MINDMAP_CSS), /* @__PURE__ */ import_react7.default.createElement("header", { className: "mm-topbar" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-brand" }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-brand-mark", "aria-hidden": "true" }, /* @__PURE__ */ import_react7.default.createElement(MindmapGlyph, { size: 20 })), /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-brand-name" }, "mindmap")), /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-topbar-title" }, /* @__PURE__ */ import_react7.default.createElement(
     DraftField,
     {
       key: map.id,
@@ -8211,7 +8203,7 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
       placeholder: t("app.untitled"),
       onCommit: (title) => dispatch({ type: "SET_MAP_TITLE", title })
     }
-  ), /* @__PURE__ */ import_react8.default.createElement(
+  ), /* @__PURE__ */ import_react7.default.createElement(
     "span",
     {
       className: cx("mm-save-state", saveError && "is-error", saveBusy && "is-saving"),
@@ -8221,31 +8213,46 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
       "aria-atomic": "true",
       "aria-label": saveText
     },
-    /* @__PURE__ */ import_react8.default.createElement("span", { className: "mm-save-dot" }),
-    /* @__PURE__ */ import_react8.default.createElement("span", { className: "mm-save-text" }, saveText)
-  )), /* @__PURE__ */ import_react8.default.createElement("div", { className: "mm-topbar-actions" }, /* @__PURE__ */ import_react8.default.createElement(IconButton, { icon: "panelLeft", label: libraryOpen ? t("topbar.libraryHide") : t("topbar.libraryShow"), active: libraryOpen, onClick: toggleLibrary }), /* @__PURE__ */ import_react8.default.createElement(IconButton, { icon: "undo", label: t("topbar.undo"), disabled: !state.undo.length, onClick: () => dispatch({ type: "UNDO" }) }), /* @__PURE__ */ import_react8.default.createElement(IconButton, { icon: "redo", label: t("topbar.redo"), disabled: !state.redo.length, onClick: () => dispatch({ type: "REDO" }) }), /* @__PURE__ */ import_react8.default.createElement("span", { className: "mm-topbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ import_react8.default.createElement(Button, { variant: "soft", size: "sm", icon: "export", onClick: openExport, className: "mm-export-trigger" }, t("topbar.export")), /* @__PURE__ */ import_react8.default.createElement(IconButton, { icon: "help", label: t("topbar.help"), onClick: openHelp }), /* @__PURE__ */ import_react8.default.createElement(IconButton, { icon: "panelRight", label: inspectorOpen ? t("topbar.inspectorHide") : t("topbar.inspectorShow"), active: inspectorOpen, onClick: toggleInspector }))), /* @__PURE__ */ import_react8.default.createElement("div", { className: "mm-workspace" }, libraryOpen ? /* @__PURE__ */ import_react8.default.createElement(
-    LibraryPanel,
-    {
-      maps: state.library.maps,
-      currentMapId: state.library.currentMapId,
-      t,
-      onNew: openTemplates,
-      onOpenExport: openExport,
-      onOpenHelp: openHelp,
-      onRequestDelete: requestDeleteMap,
-      onDuplicate: (id) => {
-        dispatch({ type: "DUPLICATE_MAP", id, copySuffix: t("copySuffix") });
-        if (mobile) setLibraryOpen(false);
+    /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-save-dot" }),
+    /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-save-text" }, saveText)
+  )), /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-topbar-actions" }, /* @__PURE__ */ import_react7.default.createElement(IconButton, { icon: "undo", label: t("topbar.undo"), disabled: !state.undo.length, onClick: () => dispatch({ type: "UNDO" }) }), /* @__PURE__ */ import_react7.default.createElement(IconButton, { icon: "redo", label: t("topbar.redo"), disabled: !state.redo.length, onClick: () => dispatch({ type: "REDO" }) }), /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-topbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "primary", size: "sm", icon: "plus", className: "mm-new-map", title: t("library.new"), onClick: openTemplates }, t("library.new")), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "soft", size: "sm", icon: "history", className: "mm-open-map", title: t("topbar.open"), onClick: () => setDialog("open") }, t("topbar.open")), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "soft", size: "sm", icon: "export", onClick: openExport, className: "mm-export-trigger" }, t("topbar.export")), /* @__PURE__ */ import_react7.default.createElement(Button, { variant: "ghost", size: "sm", icon: "keyboard", className: "mm-help-trigger", title: t("topbar.help"), onClick: openHelp }, t("library.shortcuts")), /* @__PURE__ */ import_react7.default.createElement(IconButton, { icon: "panelRight", label: inspectorOpen ? t("topbar.inspectorHide") : t("topbar.inspectorShow"), active: inspectorOpen, onClick: toggleInspector }))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-tabs", role: "tablist", "aria-label": t("tabs.label") }, state.library.maps.map((item) => {
+    const active = item.id === state.library.currentMapId;
+    const title = item.title || t("app.untitled");
+    return /* @__PURE__ */ import_react7.default.createElement(
+      "div",
+      {
+        key: item.id,
+        role: "tab",
+        "aria-selected": active,
+        tabIndex: 0,
+        className: cx("mm-tab", active && "is-active"),
+        title,
+        onClick: () => switchMap(item.id),
+        onKeyDown: (event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            switchMap(item.id);
+          }
+        }
       },
-      onClose: closeLibrary,
-      onSelect: selectMap,
-      storageLabel: saveText,
-      storageError: saveError,
-      storageBusy: saveBusy,
-      storageTitle: saveTitle,
-      storageHint: showFileStatus ? t(boundFilePath ? "library.storedFileHint" : "library.storedWorkspaceHint") : t("library.storedHint")
-    }
-  ) : null, /* @__PURE__ */ import_react8.default.createElement("main", { className: "mm-center" }, /* @__PURE__ */ import_react8.default.createElement(
+      /* @__PURE__ */ import_react7.default.createElement("span", { className: "mm-tab-title" }, title),
+      /* @__PURE__ */ import_react7.default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "mm-tab-close",
+          "aria-label": `${t("tabs.close")} ${title}`,
+          title: t("tabs.close"),
+          onClick: (event) => {
+            event.stopPropagation();
+            dispatch({ type: "DELETE_MAP", id: item.id });
+          }
+        },
+        /* @__PURE__ */ import_react7.default.createElement(Icon, { name: "close", size: 12 })
+      )
+    );
+  })), /* @__PURE__ */ import_react7.default.createElement("div", { className: "mm-workspace" }, /* @__PURE__ */ import_react7.default.createElement("main", { className: "mm-center" }, /* @__PURE__ */ import_react7.default.createElement(
     Canvas,
     {
       key: map.id,
@@ -8256,7 +8263,7 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
       onOpenNote: openNote,
       onOpenHelp: openHelp
     }
-  )), inspectorOpen ? /* @__PURE__ */ import_react8.default.createElement(
+  )), inspectorOpen ? /* @__PURE__ */ import_react7.default.createElement(
     Inspector,
     {
       map,
@@ -8273,7 +8280,7 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
       fileStatus: inspectorFileStatus,
       workspaceDir
     }
-  ) : null, backdropVisible ? /* @__PURE__ */ import_react8.default.createElement(
+  ) : null, backdropVisible ? /* @__PURE__ */ import_react7.default.createElement(
     "button",
     {
       type: "button",
@@ -8281,10 +8288,9 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
       "aria-label": t("common.close"),
       onClick: () => {
         if (narrow && inspectorOpen) setInspectorOpen(false);
-        if (mobile && libraryOpen) setLibraryOpen(false);
       }
     }
-  ) : null), /* @__PURE__ */ import_react8.default.createElement(TemplateDialog, { open: dialog === "templates", onClose: closeDialog, onPick: pickTemplate, t, Portal: PortalView }), /* @__PURE__ */ import_react8.default.createElement(
+  ) : null), /* @__PURE__ */ import_react7.default.createElement(TemplateDialog, { open: dialog === "templates", onClose: closeDialog, onPick: pickTemplate, t, Portal: PortalView }), /* @__PURE__ */ import_react7.default.createElement(
     ExportDialog,
     {
       open: dialog === "export",
@@ -8298,20 +8304,16 @@ function MindmapApp({ t, Portal, workspaceDir = null, sessionId = null }) {
       onImportPath: importMapPath,
       Portal: PortalView
     }
-  ), /* @__PURE__ */ import_react8.default.createElement(ShortcutsDialog, { open: dialog === "shortcuts", onClose: closeDialog, t, Portal: PortalView }), /* @__PURE__ */ import_react8.default.createElement(
-    ConfirmDialog,
+  ), /* @__PURE__ */ import_react7.default.createElement(
+    OpenMapPopover,
     {
-      open: !!confirm,
-      title: t("library.deleteConfirmTitle"),
-      body: confirm ? t(confirm.filePath ? "library.deleteConfirmFileBody" : "library.deleteConfirmBody", { title: confirm.title }) : "",
-      confirmLabel: t("library.deleteConfirmAction"),
-      cancelLabel: t("common.cancel"),
-      onConfirm: confirmAction,
-      onClose: () => setConfirm(null),
+      open: dialog === "open",
+      onClose: closeDialog,
       t,
-      Portal: PortalView
+      workspaceDir,
+      onOpenPath: openExistingMapPath
     }
-  ), /* @__PURE__ */ import_react8.default.createElement(
+  ), /* @__PURE__ */ import_react7.default.createElement(ShortcutsDialog, { open: dialog === "shortcuts", onClose: closeDialog, t, Portal: PortalView }), /* @__PURE__ */ import_react7.default.createElement(
     Toast,
     {
       notice: state.notice,
@@ -8337,6 +8339,9 @@ var en = {
   "topbar.undo": "Undo",
   "topbar.redo": "Redo",
   "topbar.export": "Import & export",
+  "topbar.open": "Recent",
+  "tabs.label": "Open maps",
+  "tabs.close": "Close map",
   "topbar.help": "Keyboard shortcuts",
   "topbar.libraryShow": "Show maps",
   "topbar.libraryHide": "Hide maps",
@@ -8363,6 +8368,8 @@ var en = {
   "fileError.pathRequired": "Enter a file path.",
   "fileError.relativePath": "Relative paths need an active session workspace.",
   "fileError.symlink": "Symbolic links are not supported for map files.",
+  "fileError.pickerUnavailable": "The system file picker is unavailable on the Host.",
+  "fileError.pickerFailed": "The system file picker could not open.",
   "common.close": "Close",
   "common.cancel": "Cancel",
   "common.delete": "Delete",
@@ -8595,6 +8602,12 @@ var en = {
   "template.welcome.summary": "Start here",
   "template.welcome.boundary": "Style & structure",
   "template.welcome.relation": "colouring",
+  // Open existing maps dialog
+  "dialog.open.title": "Recent",
+  "dialog.open.loading": "Reading\u2026",
+  "dialog.open.loadFailed": "Could not read workspace files.",
+  "dialog.open.retry": "Retry",
+  "dialog.open.empty": "No maps yet.",
   "dialog.export.title": "Import & export",
   "dialog.export.body": "Open a map file to edit it in place, export portable copies, or bring in a Markdown outline.",
   "dialog.export.jsonTitle": "Full map files",
@@ -8615,12 +8628,12 @@ var en = {
   "dialog.export.selectTopicHint": "Select a topic to paste the outline below it.",
   "dialog.export.newMapTitle": "Imported outline",
   "dialog.export.importFileTitle": "Import from disk",
-  "dialog.export.importFileHint": "Open an existing .json map file. Edits are saved back to the same path.",
-  "dialog.export.importFilePlaceholder": "Absolute path, or relative to the session workspace",
+  "dialog.export.importFileHint": "Click the button below to choose an existing .json map file in the system file dialog. Edits are saved back to the same path.",
   "dialog.export.importFileButton": "Import file",
   "dialog.export.importing": "Importing\u2026",
-  "dialog.export.workspaceHint": "Relative paths use {dir}. New maps go in its mindmaps folder.",
-  "dialog.export.noWorkspaceHint": "No active session workspace: use an absolute path. Imported files keep their own location.",
+  "dialog.export.pickTitle": "Select a mind map file",
+  "dialog.export.workspaceHint": "The system file dialog starts in {dir}. New maps go in its mindmaps folder.",
+  "dialog.export.noWorkspaceHint": "No active session workspace: the system file dialog opens at its default folder. Imported files keep their own location.",
   "dialog.export.singleFileHint": "A single-map file keeps its disk path. Library files are imported as separate copies and saved as new workspace files.",
   "dialog.shortcuts.title": "Keyboard shortcuts",
   "dialog.shortcuts.body": "Keep the canvas focused; shortcuts do not fire while you type.",
@@ -8711,6 +8724,9 @@ var zh = {
   "topbar.undo": "\u64A4\u9500",
   "topbar.redo": "\u91CD\u505A",
   "topbar.export": "\u5BFC\u5165\u4E0E\u5BFC\u51FA",
+  "topbar.open": "\u6700\u8FD1\u8BB0\u5F55",
+  "tabs.label": "\u5DF2\u6253\u5F00\u7684\u5BFC\u56FE",
+  "tabs.close": "\u5173\u95ED\u5BFC\u56FE",
   "topbar.help": "\u952E\u76D8\u5FEB\u6377\u952E",
   "topbar.libraryShow": "\u663E\u793A\u5BFC\u56FE\u5217\u8868",
   "topbar.libraryHide": "\u9690\u85CF\u5BFC\u56FE\u5217\u8868",
@@ -8737,6 +8753,8 @@ var zh = {
   "fileError.pathRequired": "\u8BF7\u8F93\u5165\u6587\u4EF6\u8DEF\u5F84\u3002",
   "fileError.relativePath": "\u76F8\u5BF9\u8DEF\u5F84\u9700\u8981\u5F53\u524D\u5B58\u5728\u6D3B\u52A8\u4F1A\u8BDD\u5DE5\u4F5C\u533A\u3002",
   "fileError.symlink": "\u5BFC\u56FE\u6587\u4EF6\u4E0D\u652F\u6301\u7B26\u53F7\u94FE\u63A5\u3002",
+  "fileError.pickerUnavailable": "\u5BBF\u4E3B\u4E0A\u65E0\u6CD5\u4F7F\u7528\u7CFB\u7EDF\u6587\u4EF6\u9009\u62E9\u5668\u3002",
+  "fileError.pickerFailed": "\u65E0\u6CD5\u6253\u5F00\u7CFB\u7EDF\u6587\u4EF6\u9009\u62E9\u5668\u3002",
   "common.close": "\u5173\u95ED",
   "common.cancel": "\u53D6\u6D88",
   "common.delete": "\u5220\u9664",
@@ -8969,6 +8987,12 @@ var zh = {
   "template.welcome.summary": "\u4ECE\u8FD9\u91CC\u5F00\u59CB",
   "template.welcome.boundary": "\u6837\u5F0F\u4E0E\u7ED3\u6784",
   "template.welcome.relation": "\u914D\u8272",
+  // 打开已有导图对话框
+  "dialog.open.title": "\u6700\u8FD1\u8BB0\u5F55",
+  "dialog.open.loading": "\u6B63\u5728\u8BFB\u53D6\u2026",
+  "dialog.open.loadFailed": "\u65E0\u6CD5\u8BFB\u53D6\u5DE5\u4F5C\u533A\u6587\u4EF6\u3002",
+  "dialog.open.retry": "\u91CD\u8BD5",
+  "dialog.open.empty": "\u6682\u65E0\u5BFC\u56FE\u3002",
   "dialog.export.title": "\u5BFC\u5165\u4E0E\u5BFC\u51FA",
   "dialog.export.body": "\u6253\u5F00\u5BFC\u56FE\u6587\u4EF6\u5E76\u539F\u5730\u7F16\u8F91\u3001\u5BFC\u51FA\u53EF\u79FB\u690D\u526F\u672C\uFF0C\u6216\u5BFC\u5165 Markdown \u5927\u7EB2\u3002",
   "dialog.export.jsonTitle": "\u5B8C\u6574\u5BFC\u56FE\u6587\u4EF6",
@@ -8989,12 +9013,12 @@ var zh = {
   "dialog.export.selectTopicHint": "\u5148\u9009\u4E00\u4E2A\u4E3B\u9898\uFF0C\u624D\u80FD\u628A\u5927\u7EB2\u7C98\u8D34\u5230\u5B83\u4E0B\u9762\u3002",
   "dialog.export.newMapTitle": "\u5BFC\u5165\u7684\u5927\u7EB2",
   "dialog.export.importFileTitle": "\u4ECE\u78C1\u76D8\u5BFC\u5165",
-  "dialog.export.importFileHint": "\u6253\u5F00\u5DF2\u6709\u7684 .json \u5BFC\u56FE\u6587\u4EF6\uFF0C\u4FEE\u6539\u4F1A\u81EA\u52A8\u4FDD\u5B58\u56DE\u539F\u8DEF\u5F84\u3002",
-  "dialog.export.importFilePlaceholder": "\u7EDD\u5BF9\u8DEF\u5F84\uFF0C\u6216\u76F8\u5BF9\u4E8E\u4F1A\u8BDD\u5DE5\u4F5C\u533A\u7684\u8DEF\u5F84",
+  "dialog.export.importFileHint": "\u70B9\u51FB\u4E0B\u65B9\u6309\u94AE\u4F1A\u5F39\u51FA\u7CFB\u7EDF\u6587\u4EF6\u9009\u62E9\u5668\uFF0C\u9009\u4E2D\u5DF2\u6709\u7684 .json \u5BFC\u56FE\u6587\u4EF6\u540E\u5BFC\u5165\uFF1B\u4FEE\u6539\u4F1A\u81EA\u52A8\u4FDD\u5B58\u56DE\u539F\u8DEF\u5F84\u3002",
   "dialog.export.importFileButton": "\u5BFC\u5165\u6587\u4EF6",
   "dialog.export.importing": "\u6B63\u5728\u5BFC\u5165\u2026",
-  "dialog.export.workspaceHint": "\u76F8\u5BF9\u8DEF\u5F84\u4EE5 {dir} \u4E3A\u57FA\u51C6\uFF0C\u65B0\u5EFA\u5BFC\u56FE\u4FDD\u5B58\u5728\u5176 mindmaps \u6587\u4EF6\u5939\u4E2D\u3002",
-  "dialog.export.noWorkspaceHint": "\u5F53\u524D\u6CA1\u6709\u6D3B\u52A8\u4F1A\u8BDD\u5DE5\u4F5C\u533A\uFF1A\u8BF7\u4F7F\u7528\u7EDD\u5BF9\u8DEF\u5F84\u3002\u5BFC\u5165\u7684\u6587\u4EF6\u4ECD\u4F1A\u4FDD\u7559\u81EA\u5DF1\u7684\u78C1\u76D8\u4F4D\u7F6E\u3002",
+  "dialog.export.pickTitle": "\u9009\u62E9\u601D\u7EF4\u5BFC\u56FE\u6587\u4EF6",
+  "dialog.export.workspaceHint": "\u7CFB\u7EDF\u6587\u4EF6\u9009\u62E9\u5668\u4F1A\u4ECE {dir} \u5F00\u59CB\uFF1B\u65B0\u5EFA\u5BFC\u56FE\u4FDD\u5B58\u5728\u5176 mindmaps \u6587\u4EF6\u5939\u4E2D\u3002",
+  "dialog.export.noWorkspaceHint": "\u5F53\u524D\u6CA1\u6709\u6D3B\u52A8\u4F1A\u8BDD\u5DE5\u4F5C\u533A\uFF1A\u7CFB\u7EDF\u6587\u4EF6\u9009\u62E9\u5668\u4F1A\u4ECE\u9ED8\u8BA4\u4F4D\u7F6E\u5F00\u59CB\u3002\u5BFC\u5165\u7684\u6587\u4EF6\u4ECD\u4F1A\u4FDD\u7559\u81EA\u5DF1\u7684\u78C1\u76D8\u4F4D\u7F6E\u3002",
   "dialog.export.singleFileHint": "\u5355\u5BFC\u56FE\u6587\u4EF6\u4F1A\u4FDD\u7559\u539F\u78C1\u76D8\u8DEF\u5F84\uFF1B\u5BFC\u56FE\u5E93\u6587\u4EF6\u4F1A\u4F5C\u4E3A\u72EC\u7ACB\u526F\u672C\u5BFC\u5165\uFF0C\u5E76\u5206\u522B\u4FDD\u5B58\u4E3A\u65B0\u7684\u5DE5\u4F5C\u533A\u6587\u4EF6\u3002",
   "dialog.shortcuts.title": "\u952E\u76D8\u5FEB\u6377\u952E",
   "dialog.shortcuts.body": "\u8BA9\u753B\u5E03\u4FDD\u6301\u7126\u70B9\uFF1B\u8F93\u5165\u6587\u5B57\u65F6\u4E0D\u4F1A\u89E6\u53D1\u8FD9\u4E9B\u5FEB\u6377\u952E\u3002",
@@ -9110,10 +9134,10 @@ function MindmapPage(props) {
   const session = props.useSessions(currentMainSession);
   const workspaces = props.useWorkspaces((snapshot) => snapshot);
   const workspaceDir = workspaceDirectoryOf(session, workspaces);
-  return /* @__PURE__ */ import_react9.default.createElement(MindmapApp, { t: props.t, Portal, workspaceDir, sessionId: session?.id ?? null });
+  return /* @__PURE__ */ import_react8.default.createElement(MindmapApp, { t: props.t, Portal, workspaceDir, sessionId: session?.id ?? null });
 }
 function PanelIcon({ size }) {
-  return /* @__PURE__ */ import_react9.default.createElement(MindmapGlyph, { size });
+  return /* @__PURE__ */ import_react8.default.createElement(MindmapGlyph, { size });
 }
 function apply(ctx) {
   ctx.effect(() => ctx.locale.register(NS, { en, zh }), "mindmap: dictionaries");

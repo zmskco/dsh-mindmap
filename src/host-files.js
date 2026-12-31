@@ -12,6 +12,7 @@ import path from 'node:path';
 import {
   MINDMAP_FILE_EXT, MINDMAP_FILE_ROUTE, MINDMAP_SUBDIR,
 } from './fileProtocol.js';
+import { pickNativeFile } from './native-picker.js';
 
 // Leave headroom over the largest readable file for the JSON request envelope.
 const DEFAULT_MAX_REQUEST_BYTES = 20 * 1024 * 1024;
@@ -165,6 +166,7 @@ function codeForError(error) {
 export function createMindmapFileHandler(options = {}) {
   const maxRequestBytes = options.maxRequestBytes ?? DEFAULT_MAX_REQUEST_BYTES;
   const maxFileBytes = options.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
+  const pickFile = options.pickFile ?? pickNativeFile;
   // A retried create for the same map (for example after a lost response)
   // returns the file already made for it instead of creating a second copy.
   const createdByMapId = new Map();
@@ -263,6 +265,93 @@ export function createMindmapFileHandler(options = {}) {
     };
   }
 
+  /** Read the mind map files directly inside one directory, skipping non-files. */
+  async function readMapEntries(targetDir) {
+    let entries;
+    try {
+      entries = await fs.readdir(targetDir, { withFileTypes: true });
+    } catch (error) {
+      if (error?.code === 'ENOENT') return [];
+      throw error;
+    }
+    const files = [];
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith(MINDMAP_FILE_EXT)) continue;
+      const filePath = path.join(targetDir, entry.name);
+      try {
+        const info = await fs.lstat(filePath);
+        if (!info.isFile() || info.size > maxFileBytes) continue;
+        let title = entry.name.slice(0, -MINDMAP_FILE_EXT.length);
+        try {
+          const parsed = JSON.parse(await fs.readFile(filePath, 'utf8'));
+          const candidate = parsed?.map && typeof parsed.map === 'object' ? parsed.map : parsed;
+          if (isMindmapDocument(candidate) && typeof candidate.title === 'string' && candidate.title.trim()) {
+            title = candidate.title.trim();
+          }
+        } catch {
+          // Keep the filename as the display title when the file cannot be parsed.
+        }
+        files.push({ path: filePath, name: entry.name, title, mtimeMs: info.mtimeMs, size: info.size });
+      } catch {
+        // Skip entries that vanished or became unreadable while listing.
+      }
+    }
+    return files;
+  }
+
+  async function listFiles(message) {
+    if (typeof message.path === 'string' && message.path.trim()) {
+      const selectedDir = resolveInputPath(message.path, message.workspaceDir);
+      const info = await fs.stat(selectedDir);
+      if (!info.isDirectory()) throw failure(422, 'not-a-directory', 'That path is not a directory.');
+      const files = await readMapEntries(selectedDir);
+      const nestedDir = path.join(selectedDir, MINDMAP_SUBDIR);
+      if (nestedDir !== selectedDir) {
+        const seen = new Set(files.map(file => file.path));
+        for (const file of await readMapEntries(nestedDir)) {
+          if (!seen.has(file.path)) files.push(file);
+        }
+      }
+      files.sort((a, b) => b.mtimeMs - a.mtimeMs || a.name.localeCompare(b.name));
+      return { ok: true, action: 'list', dir: selectedDir, files };
+    }
+    const workspaceDir = absoluteDirectory(message.workspaceDir);
+    if (workspaceDir === null) throw failure(400, 'workspace-required', 'An absolute workspace directory is required.');
+    const targetDir = path.join(workspaceDir, MINDMAP_SUBDIR);
+    const files = await readMapEntries(targetDir);
+    files.sort((a, b) => b.mtimeMs - a.mtimeMs || a.name.localeCompare(b.name));
+    return { ok: true, action: 'list', dir: targetDir, files };
+  }
+
+  /** Ask the Host desktop to show its native file/folder dialog and echo the chosen path. */
+  async function pickFilePath(message) {
+    const initialDir = absoluteDirectory(message.workspaceDir);
+    const title = typeof message.title === 'string' && message.title.trim()
+      ? message.title.trim().slice(0, 120)
+      : undefined;
+    const mode = message.mode === 'directory' ? 'directory' : 'file';
+    let picked;
+    try {
+      picked = await pickFile({ title, initialDir, mode });
+    } catch (error) {
+      const unavailable = error?.code === 'picker-unavailable';
+      throw failure(500, unavailable ? 'picker-unavailable' : 'picker-failed',
+        error instanceof Error ? error.message : String(error));
+    }
+    if (picked === null || picked === undefined || picked === '') {
+      return { ok: true, action: 'pick', cancelled: true };
+    }
+    if (typeof picked !== 'string' || !path.isAbsolute(picked)) {
+      throw failure(500, 'picker-failed', 'The file picker returned an invalid path.');
+    }
+    const resolved = path.resolve(picked);
+    if (mode === 'directory') {
+      const info = await fs.stat(resolved);
+      if (!info.isDirectory()) throw failure(422, 'not-a-directory', 'That path is not a directory.');
+    }
+    return { ok: true, action: 'pick', cancelled: false, path: resolved, mode };
+  }
+
   return async function handleMindmapFileRequest(request) {
     if (request.method !== 'POST') {
       return new Response(null, { status: 405, headers: { allow: 'POST' } });
@@ -286,6 +375,10 @@ export function createMindmapFileHandler(options = {}) {
           return json(200, await createFile(message));
         case 'write':
           return json(200, await writeFile(message));
+        case 'list':
+          return json(200, await listFiles(message));
+        case 'pick':
+          return json(200, await pickFilePath(message));
         default:
           throw failure(400, 'unknown-action', 'Unknown file action.');
       }

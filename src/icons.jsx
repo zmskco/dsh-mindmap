@@ -42,6 +42,7 @@ const GLYPHS = {
   more: () => <><circle cx="5.5" cy="12" r="1.2" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" /><circle cx="18.5" cy="12" r="1.2" fill="currentColor" stroke="none" /></>,
   link: () => <><path d="M9.8 14.2 14.2 9.8" /><path d="M7.7 16.3a3.8 3.8 0 0 1 0-5.4l2-2a3.8 3.8 0 0 1 5.4 0" /><path d="M16.3 7.7a3.8 3.8 0 0 1 0 5.4l-2 2a3.8 3.8 0 0 1-5.4 0" /></>,
   folder: () => <><path d="M3.5 7.2A2 2 0 0 1 5.5 5.2h4l1.8 2h7.2a2 2 0 0 1 2 2v7.6a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2z" /></>,
+  history: () => <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></>,
   file: () => <><path d="M6 3.8h8.6L19 8.2v12H6z" /><path d="M14.3 4v4.5H19" /><path d="M9 12h6M9 15.3h6" /></>,
   dot: () => <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" />,
 };

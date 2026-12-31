@@ -1211,7 +1211,7 @@ export function Canvas({ map, state, dispatch, t, onOpenNote, onOpenHelp }) {
         {map.autoAlign ? t('canvas.autoAlignOn') : t('canvas.autoAlignOff')}
       </button>
 
-      <div className="mm-hints" aria-hidden="true">{t('canvas.hint')}</div>
+      <div className="mm-hints" aria-hidden="true"><Icon name="keyboard" size={13} /><span>{t('canvas.hint')}</span></div>
     </div>
   );
 }
